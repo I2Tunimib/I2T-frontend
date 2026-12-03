@@ -207,9 +207,9 @@ const Content = () => {
     }
   };
 
-  const entityDatatypes = ["PERSON", "PLACE", "ORGANIZATION", "EVENT", "OTHER"];
+  const entityDatatypes = ["PERSON", "LOCATION", "ORGANIZATION", "EVENT", "WORK_OF_ART", "CONSUMER_GOOD", "ADDRESS", "OTHER", "PHONE_NUMBER", "PRICE", "UNKNOWN"];
   const literalDatatypes = ["DATE", "NUMBER", "STRING"];
-  const OTHER_TOOLTIP = "Includes: Work of Art, Product, Law, Language, Facilities (FAC), and Nationalities/Groups (NORP).";
+  const OTHER_TOOLTIP = "Includes: Law, Language, Facilities (FAC), and Nationalities or Groups (NORP).";
 
   useEffect(() => {
     if (currentDatatype === "none") return;

@@ -640,10 +640,18 @@ const chapters: Chapter[] = [
               Then, choose "Schema" as target and "Column Classifier" as method.
               <br /><br />
               This process automatically identifies the <b> Kind </b> of the column (e.g., whether it contains entities
-              or literal values) and assigns a <b> Datatype or Semantic Class </b> based on the cell values:
+              or literal values) and assigns a <b> Datatype or Semantic Class </b> based on the cell values, using
+              categories derived from{' '}
+                <a
+                  href="https://docs.cloud.google.com/natural-language/docs/reference/rest/v1/Entity"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Google Cloud Natural Language
+                </a>
               <List>
                 <li>
-                  <b>For entities: </b> It distinguishes between PERSON, PLACE, ORGANIZATION, EVENT, or OTHER;
+                  <b>For entities: </b> It distinguishes between PERSON, LOCATION, ORGANIZATION, EVENT, WORK_OF_ART, CONSUMER_GOOD, PHONE_NUMBER, ADDRESS, PRICE, OTHER or UNKNOWN;
                 </li>
                 <li>
                   <b>For literals: </b> It distinguishes between NUMBER, DATE, or STRING;

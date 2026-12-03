@@ -261,20 +261,36 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
 
     if (kind === "entity") {
       wiki = { url: `${baseUrlWiki}/wikibase-item`, label: "Items" };
+      const entityDatatypes = ["ADDRESS", "OTHER", "PHONE_NUMBER", "PRICE", "UNKNOWN"];
 
       switch (datatype?.toUpperCase()) {
         case "PERSON":
           schemaOptions = [{ url: `${baseUrlSchema}Person`, label: "Person" }];
           break;
+        case "LOCATION":
+          schemaOptions = [{ url: `${baseUrlSchema}Place`, label: "Place" }];
+          break;
         case "ORGANIZATION":
           schemaOptions = [{ url: `${baseUrlSchema}Organization`, label: "Organization" }];
-          break;
-        case "PLACE":
-          schemaOptions = [{ url: `${baseUrlSchema}Place`, label: "Place" }];
           break;
         case "EVENT":
           schemaOptions = [{ url: `${baseUrlSchema}Event`, label: "Event" }];
           break;
+        case "WORK_OF_ART":
+          schemaOptions = [{ url: `${baseUrlSchema}CreativeWork`, label: "Creative Work" }];
+          break;
+        case "CONSUMER_GOOD":
+          schemaOptions = [{ url: `${baseUrlSchema}Product`, label: "Product" }];
+          break;
+        case "ADDRESS":
+          schemaOptions = [{ url: `${baseUrlSchema}PostalAddress`, label: "Postal Address" }];
+          break;
+        case "PRICE":
+          schemaOptions = [{ url: `${baseUrlSchema}PriceSpecification`, label: "Price Specification" }];
+          break;
+        case "PHONE_NUMBER":
+        case "OTHER":
+        case "UNKNOWN":
         default:
           schemaOptions = [{ url: `${baseUrlSchema}Thing`, label: "Thing" }];
           break;
