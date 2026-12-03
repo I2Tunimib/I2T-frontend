@@ -291,6 +291,7 @@ const GraphViewer: FC<GraphViewerProps> = ({ datasetId, tableId, isDialog }) => 
             setSelectedLink(link);
             setSelectedNode(null);
           }}
+          isNodeIsolated={isNodeIsolated}
         />
       </div>
       <div className={styles.Sidebar}>

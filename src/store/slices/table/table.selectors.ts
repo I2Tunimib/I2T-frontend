@@ -864,15 +864,14 @@ export const selectColumnTypes = createSelector(
             console.log("metaItem", metaItem);
             metaItem.type.forEach(({ id, name, uri }) => {
               console.log("name in forEach", name);
-              const cleanId = id.includes(":") ? id.split(":")[1] : id;
-              if (acc[cleanId]) {
-                acc[cleanId] = {
-                  ...acc[cleanId],
-                  count: ++acc[cleanId].count,
+              if (acc[id]) {
+                acc[id] = {
+                  ...acc[id],
+                  count: ++acc[id].count,
                 };
               } else {
-                acc[cleanId] = {
-                  id: cleanId,
+                acc[id] = {
+                  id,
                   label: name as any,
                   uri,
                   count: 1,
@@ -901,25 +900,22 @@ export const selectColumnTypes = createSelector(
         columnsState.byId[colId].metadata[0].type
       ) {
         columnsState.byId[colId].metadata[0].type.forEach((t: any) => {
-          const cleanId = t.id.includes(":") ? t.id.split(":")[1] : t.id;
-          columnMatchMap[cleanId] = t.match;
+          columnMatchMap[t.id] = t.match;
         });
         const metaItem = columnsState.byId[colId].metadata[0];
         console.log("current meta item", metaItem);
         if (metaItem.type) {
           for (let i = 0; i < metaItem.type.length; i++) {
-            const cleanId = metaItem.type[i].id.includes(":") ? metaItem.type[i].id.split(":")[1] : metaItem.type[i].id;
             currentColType.push(metaItem.type[i]);
-            currentTypesIds.push(cleanId);
+            currentTypesIds.push(metaItem.type[i].id);
           }
         }
         if (currentColType.length > 0) {
           for (let i = 0; i < currentColType.length; i++) {
-            const cleanId = currentColType[i].id.includes(":") ? currentColType[i].id.split(":")[1] : currentColType[i].id;
-            if (!map[cleanId]) {
-              console.log("current name test ", cleanId.name);
-              map[cleanId] = {
-                id: cleanId,
+            if (!map[currentColType[i].id]) {
+              console.log("current name test ", currentColType[i].name);
+              map[currentColType[i].id] = {
+                id: currentColType[i].id,
                 label: currentColType[i].name as any,
                 uri: currentColType[i].uri,
                 match: currentColType[i].match,

@@ -494,7 +494,8 @@ const TypeTab: FC<TypeTabProps> = ({ addEdit, currentKind, currentDatatype }) =>
       label: option.label,
       name: option.label,
       uri: option.uri,
-      percentage: 100
+      percentage: 100,
+      decider: "human",
     };
     addEdit(addColumnType({ colId, newTypes: [newType] }));
     setLocalAddedTypes((prev) => [...prev, newType]);

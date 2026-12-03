@@ -28,19 +28,6 @@ export const useGraphData = (datasetId: string, tableId: string) => {
 
     const nodes = Object.values(schema).map((th: any) => {
       const columnContext = th.context || [];
-      const lastContextEntry = columnContext.length > 0 ? columnContext[columnContext.length - 1] : null;
-
-      const addPrefix = (idStr: string) => {
-        if (!idStr) return undefined;
-        if (idStr.includes(':')) return idStr;
-        if (lastContextEntry?.prefix) {
-          return `${lastContextEntry.prefix}${idStr}`;
-        }
-        if (idStr.startsWith('Q')) {
-          return `wd:${idStr}`;
-        }
-        return idStr;
-      };
 
       const types = th.metadata?.flatMap((m: any) => m.type ?? []) ?? [];
       const typeHighestScore = types.length > 0
@@ -48,7 +35,7 @@ export const useGraphData = (datasetId: string, tableId: string) => {
         : undefined;
 
       const rawMetadataId = typeHighestScore?.id ?? th.metadata?.[0]?.id;
-      const metadataId = rawMetadataId && rawMetadataId !== "None" ? addPrefix(rawMetadataId) : undefined;
+      const metadataId = rawMetadataId && rawMetadataId !== "None" ? rawMetadataId : undefined;
 
       const values = rows.map((row: any) => {
         const key = th.label;
@@ -62,7 +49,7 @@ export const useGraphData = (datasetId: string, tableId: string) => {
         datatype: th.datatype,
         role: th.role,
         metadata: metadataId,
-        types: types.map((t: any) => ({ ...t, id: addPrefix(t.id) })),
+        types: types.map((t: any) => ({ ...t, id: t.id })),
         properties: th.metadata?.flatMap((m: any) => m.property ?? []),
         values,
         compliance: {

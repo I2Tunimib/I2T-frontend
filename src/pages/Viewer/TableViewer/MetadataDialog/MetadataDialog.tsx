@@ -117,13 +117,10 @@ const makeData = (
 
     const data = [...metadata]
       .sort((a, b) => {
-        if (a.match) {
-          return -1;
+        if (a.match === b.match) {
+          return (b.score ?? 0) - (a.score ?? 0);
         }
-        if (b.match) {
-          return 1;
-        }
-        return 1;
+        return a.match ? -1 : 1;
       })
       .map((metadataItem) => {
         return Object.keys(metaToView).reduce(
@@ -528,7 +525,7 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
               selected: false,
               match: false,
             };
-          });
+          }).sort((a: any, b: any) => (b.match ? 1 : 0) - (a.match ? 1 : 0));;
 
           return {
             columns: colState,

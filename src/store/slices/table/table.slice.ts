@@ -946,8 +946,7 @@ export const tableSlice = createSliceWithRequests({
                 }
 
                 const newMeta = {
-                  //id: `${prefix}:${id}`,
-                  id: `${id}`,
+                  id: `${prefix}:${id}`,
                   match: isMatching,
                   name: {
                     value: name,
@@ -1027,8 +1026,7 @@ export const tableSlice = createSliceWithRequests({
               }
 
               const newMeta = {
-                //id: `${prefix}:${id}`,
-                id: `${id}`,
+                id,
                 name,
                 obj,
                 match: isMatching,
@@ -1710,7 +1708,8 @@ export const tableSlice = createSliceWithRequests({
             const { id, uri, ...restType } = t;
             return {
               match: true,
-              id: id.includes(":") ? id.split(":")[1] : id,
+              id,
+              uri,
               ...restType,
               score: 0,
               decider: "human",
@@ -2381,12 +2380,11 @@ export const tableSlice = createSliceWithRequests({
                       cell.metadata.forEach((metaItem) => {
                         if (metaItem.type && metaItem.match) {
                           metaItem.type.forEach(({ id, name, uri }) => {
-                            const cleanId = id.includes(":") ? id.split(":")[1] : id;
-                            if (map[cleanId]) {
-                              map[cleanId].count++;
+                            if (map[id]) {
+                              map[id].count++;
                             } else {
-                              map[cleanId] = {
-                                id: cleanId,
+                              map[id] = {
+                                id,
                                 label: name,
                                 uri,
                                 count: 1,
@@ -2401,8 +2399,7 @@ export const tableSlice = createSliceWithRequests({
                   });
                 if (column.metadata && column.metadata[0]?.type) {
                   column.metadata[0].type = column.metadata[0].type.map((typeItem) => {
-                    const cleanId = typeItem.id.includes(":") ? typeItem.id.split(":")[1] : typeItem.id;
-                    const matchedInfo = map[cleanId];
+                    const matchedInfo = map[typeItem.id];
                     return {
                       ...typeItem,
                       match: matchedInfo ? matchedInfo.match : false,

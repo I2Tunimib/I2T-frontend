@@ -56,7 +56,7 @@ export interface TableProperties<T extends Record<string, unknown>> {
 }
 
 export function Footer<T>({ table }: { table: ReturnType<typeof useReactTable<T>>}) {
-  const rowCount = table.getRowModel().rows.length;
+  const rowCount = table.getCoreRowModel().rows.length;
   const pageCount = table.getPageCount();
   const { pagination } = table.getState();
   const { pageIndex } = pagination;
