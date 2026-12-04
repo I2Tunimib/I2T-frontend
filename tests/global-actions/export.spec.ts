@@ -9,8 +9,8 @@ test.beforeEach(async ({ page }) => {
   const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
   const datasetName = 'Evaluation';
   const tableName = 'table_export';
-  const username = 'test_user_12';
-  const password = 'semtui_test_12';
+  const username = 'USERNAME';
+  const password = 'PASSWORD';
 
   await login(page, urlChronos, username, password);
   await getOrCreateDataset(page, datasetName);
@@ -25,7 +25,7 @@ test('Export JSON Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -43,7 +43,7 @@ test('Export CSV Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -61,7 +61,7 @@ test('Export RDF turtle Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -87,7 +87,7 @@ test('Export RDF XML Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -113,7 +113,7 @@ test('Export RDF JSON-LD Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -139,7 +139,7 @@ test('Export RDF TriG Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -163,7 +163,7 @@ test('Export RDF TriX Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -189,7 +189,7 @@ test('Export RDF N-Quads Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -215,7 +215,7 @@ test('Export RDF N-Triples Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Table' }).click();
@@ -241,7 +241,7 @@ test('Export Python Pipeline Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Pipeline' }).click();
@@ -257,7 +257,7 @@ test('Export Jupyter Pipeline Format', async ({ page }) => {
   const ui = getComponents(page);
 
   //Open Export dialog
-  await ui.export.click();
+  await ui.exportBtn.click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Export type' }).click();
   await page.getByRole('option', { name: 'Pipeline' }).click();

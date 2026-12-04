@@ -61,7 +61,7 @@ export const exportTable = async (page: Page, format: string) => {
   await page.getByRole('option', { name: 'Table' }).click();
   await expect(page.getByRole('combobox', { name: 'Export format' })).toBeEnabled();
   await page.getByRole('combobox', { name: 'Export format' }).click();
-  await page.getByRole('option', { name: format }).click();
+  await page.getByRole('option', { name: format, exact: true }).click();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
 };

@@ -36,8 +36,8 @@ test('Add viewer dataset', async ({ page }) => {
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await ui.addUserTarget(userViewer, emailViewer, true);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
@@ -61,8 +61,8 @@ test('Add editor dataset', async ({ page }) => {
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await ui.addUserTarget(userEditor, emailEditor, false);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
@@ -86,8 +86,8 @@ test('Remove viewer dataset', async ({ page }) => {
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await ui.removeUserTarget(userViewer, emailViewer, true);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
@@ -107,8 +107,8 @@ test('Remove editor dataset', async ({ page }) => {
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await ui.removeUserTarget(userEditor, emailEditor, false);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
@@ -127,8 +127,8 @@ test('Dataset public', async ({ page }) => {
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
 
   await expect(page.getByRole('heading', { name: 'Visibility' })).toBeVisible();
   await page.getByRole('radio', { name: 'Public (any authenticated' }).check();
@@ -186,8 +186,8 @@ test('Table private - Add viewer table', async ({ page }) => {
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
   await page.getByRole('radio', { name: 'Private' }).check();
   await ui.addUserTarget(userViewer, emailViewer, true);
@@ -218,8 +218,8 @@ test('Table private - Add editor table', async ({ page }) => {
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
   await page.getByRole('radio', { name: 'Private' }).check();
   await ui.addUserTarget(userEditor, emailEditor, false);
@@ -250,8 +250,8 @@ test('Remove viewer table', async ({ page }) => {
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
   await page.getByRole('radio', { name: 'Private' }).check();
   await ui.removeUserTarget(userViewer, emailViewer, true);
@@ -278,8 +278,8 @@ test('Remove editor table', async ({ page }) => {
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
   await page.getByRole('radio', { name: 'Private' }).check();
   await ui.removeUserTarget(userEditor, emailEditor, false);
@@ -305,8 +305,8 @@ test('Table public', async ({ page }) => {
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn.first()).toBeVisible();
-  await ui.accessBtn.first().click();
+  await expect(ui.accessBtn(datasetName)).toBeVisible();
+  await ui.accessBtn(datasetName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
   await page.getByRole('radio', { name: 'Public' }).check();
   await ui.closeBtn.click();

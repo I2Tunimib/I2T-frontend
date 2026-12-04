@@ -1,13 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { login, getOrCreateDataset, getOrCreateTable } from '../utils/setup.utils';
+import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
 
 test.beforeEach(async ({ page }) => {
-  const urlLocal = '/';
-  const username = 'test';
-  const password = 'test';
+  const datasetName = 'Dataset_test';
 
-  await login(page, urlLocal, username, password);
+  await openTestDataset(page, datasetName);
+  console.log('Dataset "Dataset_test" opened.');
 });
 
 test('Table View', async ({ page }) => {
@@ -15,13 +14,9 @@ test('Table View', async ({ page }) => {
   // Please provide your local base directory path below
   const baseDirectory = 'FILE_PATH';
   const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
   const tableName = 'table_view';
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
-  await getOrCreateTable(page, tableName, filePath);
 
+  await getOrCreateTable(page, tableName, filePath);
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -34,11 +29,8 @@ test('Raw JSON View', async ({ page }) => {
   // Please provide your local base directory path below
   const baseDirectory = 'FILE_PATH';
   const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
   const tableName = 'table_view';
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
+
   await getOrCreateTable(page, tableName, filePath);
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
@@ -57,11 +49,8 @@ test('Graph View', async ({ page }) => {
   // Please provide your local base directory path below
   const baseDirectory = 'FILE_PATH';
   const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
   const tableName = 'table_view';
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
+
   await getOrCreateTable(page, tableName, filePath);
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();

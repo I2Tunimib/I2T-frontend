@@ -25,7 +25,6 @@ export const getComponents = (page) => ({
   doneBtn: page.getByRole('button', { name: 'Done' }),
   helpBtn: page.getByRole('button', { name: 'help' }),
   cancelBtn: page.getByRole('button', { name: 'Cancel' }),
-  accessBtn: page.getByRole('button', { name: 'Access' }),
   userMenuBtn: page.getByRole('button', { name: 'user-menu' }),
   helpDatasetBtn: page.getByRole('button', { name: 'help-dataset' }),
   helpTableBtn: page.getByRole('button', { name: 'help-table' }),
@@ -97,6 +96,7 @@ export const getComponents = (page) => ({
   showTypesNumberBtn: (number: string) => page.getByRole('button', { name: `(${number}) 👉` }),
   selectService: (enrichmentStep: string) => page.getByText(`Choose ${enrichmentStep} service...`),
   linkLabelBtn: (celLabel: string, number: number) => page.getByRole('row', { name: `${celLabel} (${number}) 👇` }).getByRole('link'),
+  accessBtn: (datasetName: string) => (page.getByRole('row').filter({ has: page.getByRole('link', { name: datasetName, exact: true }) })).getByRole('button', { name: "Access" }),
 
   addUserTarget: async (userTarget: string, emailTarget: string, isViewer: boolean) => {
     const ui = getComponents(page);

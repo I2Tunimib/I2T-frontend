@@ -29,6 +29,11 @@ export const openDataset = async (page, datasetName) => {
   await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
 };
 
+export const openTestDataset = async (page, datasetName) => {
+  await page.goto('/datasets');
+  await openDataset(page, datasetName);
+};
+
 export const openTable = async (page, tabletName) => {
   const tableLink = page.getByRole('link', { name: tabletName, exact: true });
   let isVisible = await tableLink.isVisible();
@@ -48,7 +53,8 @@ export const openTable = async (page, tabletName) => {
 };
 
 export const getOrCreateDataset = async (page, datasetName) => {
-  const datasetLink = page.getByRole('link', { name: datasetName });
+  const exactNameRegex = new RegExp(`^\\s*${datasetName}\\s*$`);
+  const datasetLink = page.getByRole('link', { name: exactNameRegex });
   try {
     await datasetLink.waitFor({ state: 'visible', timeout: 3000 });
   } catch (e) {
@@ -72,7 +78,21 @@ export const getOrCreateDataset = async (page, datasetName) => {
 };
 
 export const getOrCreateTable = async (page, tableName, filePath) => {
-  const tableLink = page.getByRole('link', { name: tableName, exact: true });
+  const exactNameRegex = new RegExp(`^\\s*${tableName}\\s*$`);
+  const tableLink = page.getByRole('link', { name: exactNameRegex });
+
+  try {
+    await tableLink.waitFor({ state: 'visible', timeout: 3000 });
+  } catch (e) {
+    const goToPageBtn = page.getByRole('button', { name: 'Go to page' }).first();
+    if (await goToPageBtn.isVisible()) {
+      await goToPageBtn.click();
+      try {
+        await tableLink.waitFor({ state: 'visible', timeout: 2000 });
+      } catch {}
+    }
+  }
+
   const tableExists = await tableLink.count() > 0 && await tableLink.isVisible();
   if (!tableExists) {
     await page.getByRole('button', { name: 'New table' }).click();
@@ -82,16 +102,17 @@ export const getOrCreateTable = async (page, tableName, filePath) => {
     await fileChooser.setFiles(filePath);
     await page.getByRole('textbox', { name: 'Table name' }).fill(tableName);
     await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Add table' })).not.toBeVisible({ timeout: 100000 });
   }
   try {
     await tableLink.waitFor({ state: 'visible', timeout: 3000 });
   } catch (e) {
-    const goToPageBtn = page.getByRole('button', { name: 'Go to page' });
+    const goToPageBtn = page.getByRole('button', { name: 'Go to page' }).first();
     if (await goToPageBtn.isVisible()) {
       await goToPageBtn.click();
       try {
         await tableLink.waitFor({ state: 'visible', timeout: 2000 });
-      } catch (err) {}
+      } catch {}
     }
   }
   await tableLink.click();

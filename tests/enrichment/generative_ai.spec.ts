@@ -1,17 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { login, getOrCreateDataset, getOrCreateTable } from '../utils/setup.utils';
+import { login, getOrCreateDataset, getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
 
 test.describe('Test in local', () => {
   test.beforeEach(async ({ page }) => {
-    const urlLocal = '/';
     const datasetName = 'Dataset_test';
-    const username = 'test';
-    const password = 'test';
 
-    await login(page, urlLocal, username, password);
-    await getOrCreateDataset(page, datasetName);
-    await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
+    await openTestDataset(page, datasetName);
     console.log('Dataset "Dataset_test" opened.');
   });
 

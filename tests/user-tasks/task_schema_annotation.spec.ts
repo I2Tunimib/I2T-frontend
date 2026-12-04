@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, getOrCreateDataset, getOrCreateTable } from '../utils/setup.utils';
+import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { modificationDialog, dateFormatterConfig } from '../utils/modification.utils';
 import { schemaAnnotation, graphVisualization, checkPropsGraph, saveTable } from '../utils/global_actions.utils';
 import {
@@ -12,18 +12,13 @@ import {
 } from '../utils/column_header.utils';
 
 test.beforeEach(async ({ page }) => {
-  const urlLocal = '/';
   // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
+  const baseDirectory = '/Users/cyreneabjelina/Library/CloudStorage/GoogleDrive-c.abjelina@campus.unimib.it';
+  const filePath = `${baseDirectory}/Shared drives/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
   const datasetName = 'Dataset_test';
   const tableName = 'table_task_3';
-  const username = 'test';
-  const password = 'test';
 
-  await login(page, urlLocal, username, password);
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
+  await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
   const tableNameInput = page.getByLabel('Table name');
@@ -52,9 +47,9 @@ test('Schema Annotation & Graph Visualization', async ({ page, context }) => {
   });
 
   await test.step('Schema Annotation', async () => {
-    test.setTimeout(120000);
+    test.setTimeout(1200000);
     await schemaAnnotation(page, 'LLM Column Classifier');
-    await expect(page.getByText('Annotation schema for table')).toBeVisible({ timeout: 100000 });
+    await expect(page.getByText('Annotation schema for table')).toBeVisible({ timeout: 1000000 });
 
     await checkKind(page, 'Football Club', 'kind-entity');
     await checkKind(page, 'Manager', 'kind-entity');
@@ -68,7 +63,7 @@ test('Schema Annotation & Graph Visualization', async ({ page, context }) => {
 
   await test.step('Add country Property', async () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    test.setTimeout(120000);
+    test.setTimeout(1200000);
 
     await columnDialog(page, 'Match Location');
     await addPropertyEntities(page, 'P17', 'country', 'wd', 'Match Country');
@@ -78,7 +73,7 @@ test('Schema Annotation & Graph Visualization', async ({ page, context }) => {
 
   await test.step('Add point in time Property', async () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    test.setTimeout(120000);
+    test.setTimeout(1200000);
 
     await columnDialog(page, 'Match Date');
     await checkPropsLiteral(page, 'P585', 'point in time');

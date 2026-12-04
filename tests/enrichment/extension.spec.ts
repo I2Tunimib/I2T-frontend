@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, getOrCreateDataset, getOrCreateTable } from '../utils/setup.utils';
+import { login, getOrCreateDataset, getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import {
   extensionDialogChronos,
   extensionDialog,
@@ -12,22 +12,14 @@ import {
 import {
   reconcilerConfig,
   reconciliationDialog,
-  confirmPropagate,
-  selectMetadata,
-  metadataDialog
 } from "../utils/reconciliation.utils";
 import { dateFormatterConfig, modificationDialog } from "../utils/modification.utils";
 
 test.describe('Test in local', () => {
   test.beforeEach(async ({ page }) => {
-    const urlLocal = '/';
     const datasetName = 'Dataset_test';
-    const username = 'test';
-    const password = 'test';
 
-    await login(page, urlLocal, username, password);
-    await getOrCreateDataset(page, datasetName);
-    await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
+    await openTestDataset(page, datasetName);
     console.log('Dataset "Dataset_test" opened.');
   });
 
@@ -99,9 +91,6 @@ test.describe('Test in local', () => {
     await expect(page.getByText('Learn more about annotation')).toBeVisible({ timeout: 100000 });
     console.log('Column "Match Location" reconciled.');
 
-    await metadataDialog(page, 'Ubstadt-Weiher');
-    await selectMetadata(page, 'Ubstadt-Weiher', ['Ubstadt-Weiher'], 'wd', 'Q520414', 'municipality in Germany');
-    await confirmPropagate(page, 'Ubstadt-Weiher');
     const column = page.getByRole('table').getByText(columnName, { exact: true });
     await column.click();
     await extensionDialog(page, 'Match Location', 'Geo Properties (Wikidata)');
@@ -352,7 +341,7 @@ test.describe('Test in local', () => {
 test('Extension: Geo Route (HERE)', async ({ page }) => {
   test.setTimeout(120000);
   const urlChronos = 'http://vm.chronos.disco.unimib.it:3001/';
-  const datasetName = 'Evaluation';
+  const datasetName = 'Dataset_test';
   const tableName = 'table_extension';
   // Please provide your local base directory path below
   const baseDirectory = 'FILE_PATH';

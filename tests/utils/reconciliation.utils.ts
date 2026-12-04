@@ -112,10 +112,13 @@ export const addMetadata = async (
   await searchInKG(pageKG, idKG, nameKG, descriptionKG);
 
   const urlKG = pageKG.url();
+  await page.evaluate((url) => navigator.clipboard.writeText(url), urlKG);
   const uriInput = page.getByRole('textbox', { name: 'Uri' });
   await uriInput.click();
   await uriInput.fill(urlKG);
   const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await page.keyboard.press(`${modifier}+A`);
+  await page.keyboard.press('Backspace');
   await page.keyboard.press(`${modifier}+V`);
   await expect(uriInput).toHaveValue(urlKG);
 

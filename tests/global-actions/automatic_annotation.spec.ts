@@ -1,13 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { login, getOrCreateDataset, getOrCreateTable } from '../utils/setup.utils';
+import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
 
 test.beforeEach(async ({ page }) => {
-  const urlLocal = '/';
-  const username = 'test';
-  const password = 'test';
+  const datasetName = 'Dataset_test';
 
-  await login(page, urlLocal, username, password);
+  await openTestDataset(page, datasetName);
+  console.log('Dataset "Dataset_test" opened.');
 });
 
 test('Schema Annotation with LLM Column Classifier', async ({ page }) => {
@@ -16,11 +15,8 @@ test('Schema Annotation with LLM Column Classifier', async ({ page }) => {
   // Please provide your local base directory path below
   const baseDirectory = 'FILE_PATH';
   const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
-  const datasetName = 'Dataset_test';
   const tableName = 'table_schemaAnnotation_LLM';
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
+
   await getOrCreateTable(page, tableName, filePath);
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
@@ -79,11 +75,8 @@ test('Full Table Annotation', async ({ page }) => {
   // Please provide your local base directory path below
   const baseDirectory = 'FILE_PATH';
   const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
-  const datasetName = 'Dataset_test';
   const tableName = 'table_fullTableAnnotation';
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
+
   await getOrCreateTable(page, tableName, filePath);
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();

@@ -1,20 +1,15 @@
 import { test, expect } from '@playwright/test';
-import { login, getOrCreateDataset, getOrCreateTable } from '../utils/setup.utils';
+import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
 
 test.beforeEach(async ({ page }) => {
-  const urlLocal = '/';
   // Please provide your local base directory path below
   const baseDirectory = 'FILE_PATH';
   const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
   const datasetName = 'Dataset_test';
   const tableName = 'table_columnRevision';
-  const username = 'test';
-  const password = 'test';
 
-  await login(page, urlLocal, username, password);
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
+  await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
   const tableNameInput = page.getByLabel('Table name');
@@ -93,7 +88,7 @@ test('Column Revision - Named Entity Type', async ({ page, context }) => {
 
   await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('vendor', { timeout: 100000 });
   await ui.addBtn.click();
-  await ui.nextPageBtn.click();
+  await page.getByRole('cell', { name: 'wd:Q1762621' }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('cell', { name: 'wd:Q1762621' })).toBeVisible();
   console.log('Type added and selected.');
 
@@ -141,13 +136,13 @@ test('Column Revision - Property (entity-entity)', async ({ page, context }) => 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
   test.setTimeout(120000);
-  const columnMatchLoc = page.getByRole('table').getByText('Match Location', { exact: true });
+  const columnFootballClub = page.getByRole('table').getByText('Football Club', { exact: true });
 
-  await columnMatchLoc.click();
-  console.log('Match Location" selected.');
+  await columnFootballClub.click();
+  console.log('Football Club" selected.');
 
   await ui.metadataBtn.click();
-  await expect(page.getByRole('heading', { name: 'Match Location' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Football Club' })).toBeVisible();
   await page.getByRole('tab', { name: 'Column properties' }).click();
   await ui.addPropertyBtn.click();
   await expect(page.getByRole('button', { name: 'Wikidata: Items', exact: true })).toBeVisible();
@@ -156,9 +151,11 @@ test('Column Revision - Property (entity-entity)', async ({ page, context }) => 
   const pageWikidataPromise = page.waitForEvent('popup');
   const pageWikidataList = await pageWikidataPromise;
   await pageWikidataList.getByRole('link', { name: '500' }).first().click();
-  await pageWikidataList.getByRole('link', { name: 'country (P17)' }).click();
-  await expect(pageWikidataList.locator('#firstHeading').getByText('country')).toBeVisible();
-  console.log('Property "country" found.');
+  await pageWikidataList.getByRole('link', { name: 'next 500' }).first().click();
+  await pageWikidataList.getByRole('link', { name: 'next 500' }).first().click();
+  await pageWikidataList.getByRole('link', { name: 'kit supplier (P5995)' }).click();
+  await expect(pageWikidataList.locator('#firstHeading').getByText('kit supplier')).toBeVisible();
+  console.log('Property "kit supplier" found.');
 
   const selectPrefix = page.locator('#mui-component-select-prefix');
   await selectPrefix.click();
@@ -172,23 +169,25 @@ test('Column Revision - Property (entity-entity)', async ({ page, context }) => 
   const uriInput = page.getByRole('textbox', { name: 'Uri' });
   await uriInput.click();
   const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await page.keyboard.press(`${modifier}+A`);
+  await page.keyboard.press('Backspace');
   await page.keyboard.press(`${modifier}+V`);
   await expect(uriInput).toHaveValue(wikiListUrl);
   console.log('URL of the property pasted.');
 
-  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('country', { timeout: 100000 });
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('kit supplier', { timeout: 100000 });
 
   const objSelect = page.locator('#mui-component-select-obj');
   await objSelect.click();
-  await page.getByRole('option', { name: 'Match Country' }).click();
+  await page.getByRole('option', { name: 'Supplier' }).click();
   await ui.addBtn.click();
-  await expect(page.getByRole('cell', { name: 'wd:P17' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'wd:P5995' })).toBeVisible();
   console.log('Property added and selected.');
 
   await ui.confirmCloseBtn.click();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('Addition of "country" property successful.');
+  console.log('Addition of "kit supplier" property successful.');
 });
 
 test('Column Revision - Property (entity-literal)', async ({ page, context }) => {
