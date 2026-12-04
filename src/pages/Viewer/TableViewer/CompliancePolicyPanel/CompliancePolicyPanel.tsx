@@ -39,6 +39,9 @@ const DRAWER_DEFAULT_WIDTH_VW = 50;
 const DRAWER_MIN_WIDTH = 280;
 const DRAWER_MAX_WIDTH_VW = 90;
 
+// ODRL policy tabs are not part of the current release. Hidden unless explicitly enabled.
+const ODRL_ENABLED = import.meta.env.VITE_ENABLE_ODRL === "true";
+
 const CompliancePolicyPanel = ({
   tableId,
   datasetId,
@@ -244,33 +247,35 @@ const CompliancePolicyPanel = ({
         </Stack>
       </Stack>
 
-      <Tabs
-        value={tab}
-        onChange={(_, v) => setTab(v)}
-        variant="fullWidth"
-        textColor="primary"
-        indicatorColor="primary"
-        className={styles.Tabs}
-      >
-        <Tab
-          icon={<VerifiedUserRoundedIcon fontSize="small" />}
-          iconPosition="start"
-          label="Compliance"
-          sx={{ minHeight: 40, textTransform: "none", fontSize: "0.8rem" }}
-        />
-        <Tab
-          icon={<EditNoteRoundedIcon fontSize="small" />}
-          iconPosition="start"
-          label="Policy Editor"
-          sx={{ minHeight: 40, textTransform: "none", fontSize: "0.8rem" }}
-        />
-        <Tab
-          icon={<PolicyRoundedIcon fontSize="small" />}
-          iconPosition="start"
-          label="Policy Engine"
-          sx={{ minHeight: 40, textTransform: "none", fontSize: "0.8rem" }}
-        />
-      </Tabs>
+      {ODRL_ENABLED && (
+        <Tabs
+          value={tab}
+          onChange={(_, v) => setTab(v)}
+          variant="fullWidth"
+          textColor="primary"
+          indicatorColor="primary"
+          className={styles.Tabs}
+        >
+          <Tab
+            icon={<VerifiedUserRoundedIcon fontSize="small" />}
+            iconPosition="start"
+            label="Compliance"
+            sx={{ minHeight: 40, textTransform: "none", fontSize: "0.8rem" }}
+          />
+          <Tab
+            icon={<EditNoteRoundedIcon fontSize="small" />}
+            iconPosition="start"
+            label="Policy Editor"
+            sx={{ minHeight: 40, textTransform: "none", fontSize: "0.8rem" }}
+          />
+          <Tab
+            icon={<PolicyRoundedIcon fontSize="small" />}
+            iconPosition="start"
+            label="Policy Engine"
+            sx={{ minHeight: 40, textTransform: "none", fontSize: "0.8rem" }}
+          />
+        </Tabs>
+      )}
 
       <Divider />
 
@@ -331,103 +336,111 @@ const CompliancePolicyPanel = ({
       </Box>
 
       {/* Policy Editor */}
-      <Box
-        className={styles.Body}
-        flex={1}
-        overflow="hidden"
-        p={0}
-        display={tab === 1 ? "flex" : "none"}
-        flexDirection="column"
-        width="100%"
-        height="100%"
-      >
-        {policyEditorBaseUrl ? (
-          <iframe
-            ref={iframeRef}
-            src={policyEditorUrl}
-            title="Policy Editor"
-            style={{
-              width: "100%",
-              height: "100%",
-              minWidth: 0,
-              border: "none",
-              flex: 1,
-              boxSizing: "border-box",
-            }}
-          />
-        ) : (
-          <Stack alignItems="center" textAlign="center">
-            <ErrorOutlineRoundedIcon color="warning" sx={{ fontSize: 48 }} />
-            <Typography variant="subtitle1" fontWeight={600}>
-              Not available
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              The Policy Editor URL has not been configured.
-            </Typography>
-          </Stack>
-        )}
-      </Box>
+      {ODRL_ENABLED && (
+        <Box
+          className={styles.Body}
+          flex={1}
+          overflow="hidden"
+          p={0}
+          display={tab === 1 ? "flex" : "none"}
+          flexDirection="column"
+          width="100%"
+          height="100%"
+        >
+          {policyEditorBaseUrl ? (
+            <iframe
+              ref={iframeRef}
+              src={policyEditorUrl}
+              title="Policy Editor"
+              style={{
+                width: "100%",
+                height: "100%",
+                minWidth: 0,
+                border: "none",
+                flex: 1,
+                boxSizing: "border-box",
+              }}
+            />
+          ) : (
+            <Stack alignItems="center" textAlign="center">
+              <ErrorOutlineRoundedIcon color="warning" sx={{ fontSize: 48 }} />
+              <Typography variant="subtitle1" fontWeight={600}>
+                Not available
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                The Policy Editor URL has not been configured.
+              </Typography>
+            </Stack>
+          )}
+        </Box>
+      )}
 
       {/* Policy Engine */}
-      <Box
-        className={styles.Body}
-        flex={1}
-        overflow="auto"
-        p={2}
-        display={tab === 2 ? "block" : "none"}
-      >
-        <Stack direction="row" alignItems="center" spacing={1} mb={1}>
-          <Typography variant="body2" color="text.secondary">
-            Select the Policy Engine operation you want to perform:
-          </Typography>
-          <IconButton
-            aria-label="open-compliance-discover"
-            size="small"
-            onClick={() => {
-              dispatch(
-                updateUI({
-                  openHelpDialog: true,
-                  helpStart: "discover",
-                  discoverStep: 30,
-                })
-              );
-            }}
-          >
-            <HelpOutlineRounded fontSize="small" />
-          </IconButton>
-        </Stack>
+      {ODRL_ENABLED && (
+        <Box
+          className={styles.Body}
+          flex={1}
+          overflow="auto"
+          p={2}
+          display={tab === 2 ? "block" : "none"}
+        >
+          <Stack direction="row" alignItems="center" spacing={1} mb={1}>
+            <Typography variant="body2" color="text.secondary">
+              Select the Policy Engine operation you want to perform:
+            </Typography>
+            <IconButton
+              aria-label="open-compliance-discover"
+              size="small"
+              onClick={() => {
+                dispatch(
+                  updateUI({
+                    openHelpDialog: true,
+                    helpStart: "discover",
+                    discoverStep: 30,
+                  })
+                );
+              }}
+            >
+              <HelpOutlineRounded fontSize="small" />
+            </IconButton>
+          </Stack>
 
-        <FormControl fullWidth sx={{ marginTop: "10px", marginBottom: "20px" }}>
-          <InputLabel
-            id="operation-type-label"
-          >
-            Operation type
-          </InputLabel>
-          <Select
-            labelId="operation-type-label"
-            value={policyOperationType}
-            label="Operation type"
-            onChange={handleOperationTypeChange}
-            variant="outlined"
-            size="medium"
-          >
-            <MenuItem value="EvaluatorMonitoring">Policy Evaluator on SotW</MenuItem>
-            <MenuItem value="SHACLInspector">SHACL Inspector</MenuItem>
-          </Select>
-        </FormControl>
+          <FormControl fullWidth sx={{ marginTop: "10px", marginBottom: "20px" }}>
+            <InputLabel
+              id="operation-type-label"
+            >
+              Operation type
+            </InputLabel>
+            <Select
+              labelId="operation-type-label"
+              value={policyOperationType}
+              label="Operation type"
+              onChange={handleOperationTypeChange}
+              variant="outlined"
+              size="medium"
+            >
+              <MenuItem value="EvaluatorMonitoring">Policy Evaluator on SotW</MenuItem>
+              <MenuItem value="SHACLInspector">SHACL Inspector</MenuItem>
+            </Select>
+          </FormControl>
 
-        {policyOperationType === "EvaluatorMonitoring" && (
-          <Box sx={{ pt: 2, borderTop: "1px solid #eee" }}>
-            <EvaluatorContent tableId={tableId} datasetId={datasetId} />
-          </Box>
-        )}
+          {policyOperationType === "EvaluatorMonitoring" && (
+            <Box sx={{ pt: 2, borderTop: "1px solid #eee" }}>
+              <EvaluatorContent
+                tableId={tableId}
+                datasetId={datasetId}
+                active={open && tab === 2}
+              />
+            </Box>
+          )}
 
-        {policyOperationType === "SHACLInspector" && (
-          <Box sx={{ pt: 2, borderTop: "1px solid #eee" }}>
-            <ValidatorContent tableId={tableId} datasetId={datasetId} />
-          </Box>
-        )}
-      </Box>
+          {policyOperationType === "SHACLInspector" && (
+            <Box sx={{ pt: 2, borderTop: "1px solid #eee" }}>
+              <ValidatorContent tableId={tableId} datasetId={datasetId} />
+            </Box>
+          )}
+        </Box>
+      )}
     </Drawer>
   );
 };
