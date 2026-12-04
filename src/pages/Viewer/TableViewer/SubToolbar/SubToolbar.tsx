@@ -1,3 +1,4 @@
+import CONFIG from "@config";
 import {
   Button,
   Menu,
@@ -31,8 +32,6 @@ import AccountTreeRoundedIcon from "@mui/icons-material/AccountTreeRounded";
 import {
   addTutorialBox,
   deleteSelected,
-  redo,
-  undo,
   updateSelectedCellExpanded,
   updateUI,
 } from "@store/slices/table/table.slice";
@@ -76,9 +75,10 @@ import {
   extend,
   reconcile,
   modify,
+  undoWithSync,
+  redoWithSync,
 } from "@store/slices/table/table.thunk";
 import {
-  selectAppConfig,
   selectExtendersAsArray,
   selectReconciliatorsAsArray,
   selectModifiersAsArray,
@@ -186,7 +186,7 @@ const SubToolbar = ({
   const isCellSelected = useAppSelector(selectIsCellSelected);
   const { status: isMetadataButtonEnabled, type: metadataAction } =
     useAppSelector(selectIsMetadataButtonEnabled);
-  const { API } = useAppSelector(selectAppConfig);
+  const { API } = CONFIG;
   const { loading: loadingAutomaticAnnotation } = useAppSelector(
     selectAutomaticAnnotationStatus,
   );
@@ -423,14 +423,14 @@ const SubToolbar = ({
             tooltipText="Undo"
             Icon={UndoRoundedIcon}
             disabled={!canUndo}
-            onClick={() => dispatch(undo())}
+            onClick={() => dispatch(undoWithSync(undefined))}
           />
           <IconButtonTooltip
             aria-label="redo"
             tooltipText="Redo"
             Icon={RedoRoundedIcon}
             disabled={!canRedo}
-            onClick={() => dispatch(redo())}
+            onClick={() => dispatch(redoWithSync())}
           />
           <IconButtonTooltip
             aria-label="delete-selected"

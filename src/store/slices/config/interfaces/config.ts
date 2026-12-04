@@ -1,10 +1,11 @@
-import { RequestEnhancedState } from "@store/enhancers/requests";
 import { BaseState, ID } from "@store/interfaces/store";
-import { AppConfig } from "config";
 
 // Define a type for the slice state
-export interface IConfigState extends RequestEnhancedState {
-  app: AppConfig;
+export interface IConfigState {
+  policyEditorUrl: string;
+  policyEngineUrl: string;
+  // Base URL of the semTProxy quickView page, provided by the backend /config endpoint
+  annotationQuickViewUrl: string;
   entities: {
     reconciliators: ReconciliatorsState;
     extenders: ExtendersState;
@@ -130,6 +131,7 @@ export interface ApiConfig {
     GET_CPA: Endpoint;
     GET_CTA: Endpoint;
     GLOBAL_SEARCH: Endpoint;
+    UPDATE_DATASET: Endpoint;
     DELETE_DATASET: Endpoint;
     DELETE_TABLE: Endpoint;
     UPLOAD_DATASET: Endpoint;

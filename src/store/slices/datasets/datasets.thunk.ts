@@ -12,6 +12,7 @@ export enum DatasetThunkActions {
   ANNOTATE = 'annotate',
   GLOBAL_SEARCH = 'globalSearch',
   UPLOAD_DATASET = 'uploadDataset',
+  UPDATE_DATASET = 'updateDataset',
   DELETE_DATASET = 'deleteDataset',
   UPLOAD_TABLE = 'uploadTable',
   DELETE_TABLE = 'deleteTable'
@@ -23,6 +24,18 @@ export const getDataset = createAsyncThunk(
     const response = await datasetAPI.getDataset();
     return response.data;
   }
+);
+
+/** Like getDataset/getTablesByDataset but read-only: nothing is stored. */
+export const getDatasetCollection = createAsyncThunk(
+  `${ACTION_PREFIX}/getDatasetCollection`,
+  async () => (await datasetAPI.getDataset()).data.collection
+);
+
+export const getTablesCollection = createAsyncThunk(
+  `${ACTION_PREFIX}/getTablesCollection`,
+  async ({ datasetId }: { datasetId: ID }) =>
+    (await datasetAPI.getTablesByDataset({ datasetId })).data.collection
 );
 
 export const getDatasetInfo = createAsyncThunk(
@@ -67,6 +80,14 @@ export const uploadDataset = createAsyncThunk(
   `${ACTION_PREFIX}/${DatasetThunkActions.UPLOAD_DATASET}`,
   async ({ formData }: { formData: FormData }) => {
     const response = await datasetAPI.uploadDataset(formData);
+    return response.data;
+  }
+);
+
+export const updateDataset = createAsyncThunk(
+  `${ACTION_PREFIX}/${DatasetThunkActions.UPDATE_DATASET}`,
+  async ({ formData, datasetId }: { formData: FormData, datasetId: string }) => {
+    const response = await datasetAPI.updateDataset(formData, datasetId);
     return response.data;
   }
 );

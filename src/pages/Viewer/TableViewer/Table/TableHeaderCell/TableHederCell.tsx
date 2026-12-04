@@ -356,6 +356,7 @@ const TableHeaderCell = forwardRef<HTMLTableHeaderCellElement>(
             [styles.Selected]: selected,
             [styles.TableHeaderIndex]: id === "index",
             [styles.Resizing]: header.column.getIsResizing(),
+            [styles.Expanded]: expanded,
           },
         ])}
       >
@@ -447,6 +448,7 @@ const TableHeaderCell = forwardRef<HTMLTableHeaderCellElement>(
                     <Stack
                       sx={{
                         flex: "1 1 auto",
+                        minWidth: 0,
                         marginRight: "10px",
                       }}
                       alignItems="center"
@@ -457,6 +459,7 @@ const TableHeaderCell = forwardRef<HTMLTableHeaderCellElement>(
                           textOverflow: "ellipsis",
                           overflow: "hidden",
                           whiteSpace: "nowrap",
+                          minWidth: 0,
                         }}
                       >
                         {children}
@@ -655,7 +658,13 @@ Confidence: ${(complianceInfo.score * 100).toFixed(0)}%`}
         </div>
         {header.column.getCanResize() && (
           <div
-            onMouseDown={header.getResizeHandler()}
+            onMouseDown={(event) => {
+              // keep the drag from selecting the column or the page text
+              event.preventDefault();
+              event.stopPropagation();
+              header.getResizeHandler()(event);
+            }}
+            onClick={(event) => event.stopPropagation()}
             className={styles.ResizeHandle}
             style={{
               cursor: header.column.getIsResizing()

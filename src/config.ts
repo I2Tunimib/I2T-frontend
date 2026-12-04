@@ -19,15 +19,19 @@ export type ApiConfig = {
     GET_DATASET_INFO: Endpoint;
     GET_TABLES_BY_DATASET: Endpoint;
     GET_TABLE: Endpoint;
+    GET_TABLE_STATUS: Endpoint;
     GLOBAL_SEARCH: Endpoint;
     DELETE_DATASET: Endpoint;
     DELETE_TABLE: Endpoint;
     UPLOAD_DATASET: Endpoint;
     UPLOAD_TABLE: Endpoint;
+    UPDATE_DATASET: Endpoint;
     SAVE: Endpoint;
     AUTOMATIC_ANNOTATION: Endpoint;
     PROCESS_START: Endpoint[];
     COMPLIANCE: Endpoint;
+    EVALUATE_POLICY: Endpoint;
+    VALIDATE_POLICY: Endpoint;
     DOWNLOAD_COMPLIANCE_REPORT: Endpoint;
     EXPORT: Endpoint[];
     AUTH_SIGNIN: Endpoint;
@@ -39,10 +43,11 @@ export type ApiConfig = {
     GET_OPERATION_DOWNSTREAM_DEPS: Endpoint;
     DELETE_OPERATION: Endpoint;
     REDO_OPERATION: Endpoint;
+    REMOVE_LOGGED_OPERATION: Endpoint;
+    RESTORE_LOGGED_OPERATION: Endpoint;
     // ACL endpoints
     ADD_ACL_USER: Endpoint;
     REMOVE_ACL_USER: Endpoint;
-    SET_VISIBILITY: Endpoint;
     GET_TABLE_ACL: Endpoint;
     ADD_TABLE_ACL_USER: Endpoint;
     REMOVE_TABLE_ACL_USER: Endpoint;
@@ -50,6 +55,7 @@ export type ApiConfig = {
     // Table locks
     ACQUIRE_TABLE_LOCK: Endpoint;
     RELEASE_TABLE_LOCK: Endpoint;
+    FORCE_RELEASE_TABLE_LOCK: Endpoint;
     // Users
     SEARCH_USERS: Endpoint;
   };
@@ -80,6 +86,12 @@ const CONFIG: AppConfig = {
       },
       GET_TABLE: {
         path: "/dataset/:datasetId/table/:tableId",
+      },
+      UPDATE_DATASET: {
+        path: "/dataset/:datasetId",
+      },
+      GET_TABLE_STATUS: {
+        path: "/dataset/:datasetId/table/:tableId/status",
       },
       DELETE_DATASET: {
         path: "/dataset/:datasetId",
@@ -115,6 +127,12 @@ const CONFIG: AppConfig = {
       COMPLIANCE: {
         path: "/dataset/:datasetId/table/:tableId/compliance",
       },
+      EVALUATE_POLICY: {
+        path: "/dataset/:datasetId/table/:tableId/evaluate",
+      },
+      VALIDATE_POLICY: {
+        path: "/dataset/:datasetId/table/:tableId/validate",
+      },
       DOWNLOAD_COMPLIANCE_REPORT: {
         path: "/dataset/:datasetId/table/:tableId/compliance/:reportIndex",
       },
@@ -129,6 +147,12 @@ const CONFIG: AppConfig = {
       },
       REDO_OPERATION: {
         path: "/dataset/:datasetId/table/:tableId/operation/:opId/redo",
+      },
+      REMOVE_LOGGED_OPERATION: {
+        path: "/dataset/:datasetId/table/:tableId/operation/:opId/step",
+      },
+      RESTORE_LOGGED_OPERATION: {
+        path: "/dataset/:datasetId/table/:tableId/operation/restore",
       },
       EXPORT: [
         {
@@ -171,7 +195,7 @@ const CONFIG: AppConfig = {
           },
         },
         {
-          path: "/dataset/:datasetId/table/:tableId/export?format=rdf&serialization=:serialization&baseUri=:baseUri&score=:score&match=:match",
+          path: "/dataset/:datasetId/table/:tableId/export?format=rdf",
           name: "RDF",
           params: {
             postDownload: (data: any) => {
@@ -226,6 +250,13 @@ const CONFIG: AppConfig = {
             },
           },
         },
+        {
+          path: "/dataset/:datasetId/table/:tableId/export?format=sotwCsv",
+          name: "State of the World (CSV)",
+          params: {
+            extension: "csv",
+          },
+        },
       ],
       AUTH_SIGNIN: {
         path: "/auth/signin",
@@ -246,7 +277,6 @@ const CONFIG: AppConfig = {
       // ACL endpoints
       ADD_ACL_USER: { path: "/dataset/:datasetId/acl" },
       REMOVE_ACL_USER: { path: "/dataset/:datasetId/acl" },
-      SET_VISIBILITY: { path: "/dataset/:datasetId/acl/visibility" },
       GET_TABLE_ACL: { path: "/dataset/:datasetId/table/:tableId/acl" },
       ADD_TABLE_ACL_USER: {
         path: "/dataset/:datasetId/table/:tableId/acl",
@@ -260,6 +290,7 @@ const CONFIG: AppConfig = {
       // Table locks
       ACQUIRE_TABLE_LOCK: { path: "/dataset/lock/:tableId/acquire" },
       RELEASE_TABLE_LOCK: { path: "/dataset/lock/:tableId/release" },
+      FORCE_RELEASE_TABLE_LOCK: { path: "/dataset/lock/:tableId/force-release" },
       // Users search
       SEARCH_USERS: { path: "/auth/users?q=:query" },
     },

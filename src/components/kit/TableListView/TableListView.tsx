@@ -1,11 +1,16 @@
 import {
   FC, forwardRef,
   ReactNode,
-  useEffect, useRef
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect
 } from 'react';
 import {
   Row,
   ColumnDef,
+  RowSelectionState,
+  Updater,
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
@@ -107,6 +112,34 @@ const TableListView: FC<TableListViewProps> = ({
   rowSelection,
 }) => {
   const match = useMediaQuery('(max-width:1230px)');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: 8,
+  });
+
+  useLayoutEffect(() => {
+    const updatePageSize = () => {
+      if (containerRef.current) {
+        const containerHeight = containerRef.current.clientHeight;
+        const footerHeight = 20;
+        const rowHeight = 48;
+
+        const availableHeight = containerHeight - footerHeight;
+        const calculatedRows = Math.floor(availableHeight / rowHeight);
+        const newSize = calculatedRows > 3 ? calculatedRows : 3;
+
+        setPagination((prev) => ({
+          ...prev,
+          pageSize: newSize,
+        }));
+      }
+    };
+
+    updatePageSize();
+    window.addEventListener('resize', updatePageSize);
+    return () => window.removeEventListener('resize', updatePageSize);
+  }, []);
 
   const extraColumns: ColumnDef<any>[] = [
     {
@@ -155,12 +188,18 @@ const TableListView: FC<TableListViewProps> = ({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     enableRowSelection: true,
-    initialState: {
-      pagination: {
-        pageSize: 12,
-      },
+    state: {
+      pagination,
       rowSelection: rowSelection || {},
-    }
+    },
+    onPaginationChange: setPagination,
+    onRowSelectionChange: (updater: Updater<RowSelectionState>) => {
+      const next = typeof updater === 'function'
+        ? updater(rowSelection || {})
+        : updater;
+      // row ids default to indexes in `data`
+      onChangeRowSelected(data.filter((_row: any, index: number) => next[index]));
+    },
   });
 
   const paginationProps = {
@@ -171,12 +210,9 @@ const TableListView: FC<TableListViewProps> = ({
     previousPage: table.previousPage
   };
 
-  useEffect(() => {
-    onChangeRowSelected(table.getSelectedRowModel().rows.map((row) => row.original));
-  }, [table.getState().rowSelection]);
-
   return (
     <div
+      ref={containerRef}
       style={{
         display: 'flex',
         flexDirection: 'column',

@@ -1,11 +1,10 @@
 import { Dataset, Meta, Table } from "@services/api/datasets";
-import { RequestEnhancedState } from "@store/enhancers/requests";
 import { BaseState, ID } from "@store/interfaces/store";
 
 /**
  * State which holds all datasets with their tables and UI state for dialogs.
  */
-export interface DatasetsState extends RequestEnhancedState {
+export interface DatasetsState {
   entities: {
     currentDatasetId: string;
     metaDatasets: Meta<Dataset>;
@@ -51,7 +50,6 @@ export interface DatasetInstance {
   tables: ID[];
   // ACL fields (populated from API)
   userId?: string;
-  visibility?: "private" | "public";
   viewers?: string[];
   editors?: string[];
 }
@@ -91,7 +89,8 @@ export interface TableInstance {
   headerTypeMatching?: { total: number; value: number };
   nProperties?: number | string;
   // ACL fields (populated from API)
-  visibility?: "private" | "public" | null;
+  // "restricted" = table has its own viewers/editors; null = inherits dataset ACL
+  visibility?: "restricted" | null;
   viewers?: string[];
   editors?: string[];
 }

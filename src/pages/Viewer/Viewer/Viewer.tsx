@@ -7,7 +7,11 @@ import {
 } from "@store/slices/table/table.selectors";
 import { selectIsLoggedIn } from "@store/slices/auth/auth.selectors";
 import { getTable, getDependencies } from "@store/slices/table/table.thunk";
-import datasetAPI from "@services/api/datasets";
+import { usePollTableStatus } from "@hooks/table-status";
+import {
+  checkEditAccess,
+  releaseTableLock,
+} from "@store/slices/table/table.access.thunk";
 import { FC, useCallback, useEffect, useRef } from "react";
 import { useHistory, useParams } from "react-router-dom";
 import { LinearProgress, Stack } from "@mui/material";
@@ -69,76 +73,14 @@ const Viewer: FC<unknown> = () => {
     }
   }, [view, tableId, datasetId]);
 
+  // Decide view-only vs edit (ACL) and take the edit lock when editing.
   useEffect(() => {
     if (!datasetId || !tableId) return;
-
-    let cancelled = false;
-
-    const checkPermissionsAndAcquireLock = async () => {
-      try {
-        // 1. Determine if this user has edit rights (ACL check)
-        const response = await datasetAPI.getDatasetInfo({ datasetId });
-        const dataset = response.data;
-        const currentUserId = auth.user?.id;
-        const uid = String(currentUserId);
-
-        const isOwner =
-          dataset &&
-          currentUserId !== undefined &&
-          String(dataset.userId) === uid;
-
-        const isDatasetEditor =
-          dataset &&
-          Array.isArray(dataset.editors) &&
-          currentUserId !== undefined &&
-          dataset.editors.map(String).includes(uid);
-
-        // Owner always has dataset-level edit rights; also respect visibility/editors
-        const datasetCanEdit = Boolean(
-          dataset &&
-          (isOwner || dataset.visibility === "public" || isDatasetEditor),
-        );
-        let canEdit = datasetCanEdit;
-        try {
-          const tableResp = await datasetAPI.getTableAcl(datasetId, tableId);
-          const table = tableResp.data as any;
-          if (table.visibility === "private" && isOwner === false) {
-            const isTableEditor =
-              Array.isArray(table.editors) &&
-              table.editors.map(String).includes(uid);
-            canEdit = datasetCanEdit && isTableEditor;
-          }
-        } catch {
-          // fall back to dataset-level
-        }
-
-        // 2. No edit rights → view only, done
-        if (!canEdit) {
-          dispatch(updateUI({ settings: { isViewOnly: true } }));
-          return;
-        }
-
-        // 3. Has edit rights → MUST acquire the lock (including owners)
-        //    The lock is the single source of truth for concurrent editing.
-        const lockResponse = await datasetAPI.acquireTableLock(tableId);
-        if (!cancelled) {
-          if (lockResponse.data?.acquired === true) {
-            dispatch(updateUI({ settings: { isViewOnly: false } }));
-          } else {
-            // Lock is held by someone else
-            dispatch(updateUI({ settings: { isViewOnly: true } }));
-          }
-        }
-      } catch {
-        // Any failure (network, lock error) → safe default is view-only
-        if (!cancelled) dispatch(updateUI({ settings: { isViewOnly: true } }));
-      }
-    };
-
-    checkPermissionsAndAcquireLock();
-
+    const request = dispatch(
+      checkEditAccess({ datasetId, tableId, userId: auth.user?.id }),
+    );
     return () => {
-      cancelled = true;
+      request.abort();
     };
   }, [datasetId, tableId, auth.user?.id, auth.loggedIn, dispatch]);
 
@@ -146,7 +88,7 @@ const Viewer: FC<unknown> = () => {
   useEffect(() => {
     return () => {
       if (tableId) {
-        datasetAPI.releaseTableLock(tableId).catch(() => {});
+        dispatch(releaseTableLock({ tableId }));
       }
     };
   }, [tableId]);
@@ -162,12 +104,17 @@ const Viewer: FC<unknown> = () => {
     }
   }, [tableId, datasetId]);
 
-  // WebSocket listener for compliance status updates
-  useEffect(() => {
-    if (!socket || !datasetId || !tableId) return;
+  // Latest compliance status, readable from callbacks without stale closures
+  const complianceStatusRef = useRef<string | undefined>(undefined);
+  complianceStatusRef.current = currentTable.complianceStatus;
 
-    const handleComplianceDone = (data: any) => {
-      if (data.datasetId !== datasetId || data.tableId !== tableId) return;
+  // Shared by the websocket event and the polling fallback. Idempotent: once
+  // the status is no longer PENDING, further calls are ignored.
+  const onComplianceFinished = useCallback(
+    (data: { status: string; complianceReports?: any; error?: string }) => {
+      if (complianceStatusRef.current !== "PENDING") return;
+      if (data.status !== "DONE" && data.status !== "ERROR") return;
+      complianceStatusRef.current = data.status;
 
       if (refSnack.current) {
         closeSnackbar(refSnack.current);
@@ -184,20 +131,77 @@ const Viewer: FC<unknown> = () => {
             complianceReports: data.complianceReports,
           }),
         );
-      } else if (data.status === "ERROR") {
+      } else {
         enqueueSnackbar(
           data.error || "GDPR compliance check failed. Please try again.",
           { variant: "error" },
         );
         dispatch(updateCurrentTable({ complianceStatus: "ERROR" }));
       }
+    },
+    [dispatch, enqueueSnackbar, closeSnackbar],
+  );
+
+  // WebSocket listener for compliance status updates
+  useEffect(() => {
+    if (!socket || !datasetId || !tableId) return;
+
+    const handleComplianceDone = (data: any) => {
+      if (data.datasetId !== datasetId || data.tableId !== tableId) return;
+      onComplianceFinished(data);
     };
 
     socket.on("compliance-done", handleComplianceDone);
     return () => {
       socket.off("compliance-done", handleComplianceDone);
     };
-  }, [socket, datasetId, tableId, dispatch, enqueueSnackbar, closeSnackbar]);
+  }, [socket, datasetId, tableId, onComplianceFinished]);
+
+  // Polling fallback in case the websocket event is never received
+  usePollTableStatus({
+    datasetId,
+    tableId,
+    enabled: currentTable.complianceStatus === "PENDING",
+    onStatus: (table) => {
+      // Other values (e.g. a GDPR result written just before DONE) mean the
+      // run is still finishing: keep polling.
+      if (table?.complianceStatus === "DONE") {
+        onComplianceFinished({
+          status: "DONE",
+          complianceReports: table.complianceReports,
+        });
+      } else if (table?.complianceStatus === "ERROR") {
+        onComplianceFinished({ status: "ERROR" });
+      }
+    },
+  });
+
+  // Both annotation kinds complete asynchronously and normally notify us via
+  // Socket.IO. If that event is missed (or websockets are unavailable), poll the
+  // lightweight status endpoint, which does not touch the store, and reload the
+  // table once when the run is over so the grid does not flicker meanwhile.
+  // The reload happens at most once per pending run, even if the store still
+  // reports PENDING afterwards.
+  usePollTableStatus({
+    datasetId,
+    tableId,
+    enabled:
+      currentTable.mantisStatus === "PENDING" ||
+      currentTable.schemaStatus === "PENDING",
+    immediate: true,
+    onStatus: async (status, stop) => {
+      const stillPending =
+        (currentTable.mantisStatus === "PENDING" &&
+          status?.mantisStatus === "PENDING") ||
+        (currentTable.schemaStatus === "PENDING" &&
+          status?.schemaStatus === "PENDING");
+      if (stillPending) return;
+      stop();
+      await dispatch(getTable({ tableId, datasetId })).unwrap();
+      dispatch(updateUI({ settings: { isViewOnly: false } }));
+      dispatch(getDependencies({ tableId, datasetId }));
+    },
+  });
 
   useEffect(() => {
     if (isEmptyObject(currentTable)) return;
