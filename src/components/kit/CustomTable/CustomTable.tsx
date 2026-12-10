@@ -53,6 +53,8 @@ export interface TableProperties<T extends Record<string, unknown>> {
   onRowCheck: (rowId: string) => void;
   stickyHeaderTop?: string;
   loading?: boolean;
+  // needed when rows can be reordered, so that expanded rows follow their data
+  getRowId?: (row: any, index: number) => string;
 }
 
 export function Footer<T>({ table }: { table: ReturnType<typeof useReactTable<T>>}) {
@@ -143,6 +145,7 @@ export default function CustomTable<T extends Record<string, unknown>>(
     showRadio = true,
     showCheckbox = false,
     checkedRows = [],
+    getRowId,
   } = props;
   const [expanded, setExpanded] = useState({});
   const [sorting, setSorting] = useState([]);
@@ -178,6 +181,7 @@ export default function CustomTable<T extends Record<string, unknown>>(
     {
       columns: [deleteColumn, ...columns],
       data,
+      getRowId,
       state: {
         columnVisibility,
         expanded,

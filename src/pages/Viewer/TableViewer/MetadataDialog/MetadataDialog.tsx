@@ -72,6 +72,25 @@ import NerAnnotationsTab from "./NerAnnotationsTab";
 
 const DeferredTable = deferMounting(CustomTable);
 
+// matched candidate first, then by descending score (missing scores last)
+const compareCandidates = (
+  a: { match?: unknown; score?: unknown },
+  b: { match?: unknown; score?: unknown },
+) => {
+  const toScore = (score: unknown) => {
+    const value = parseFloat(String(score));
+    return Number.isNaN(value) ? -Infinity : value;
+  };
+  return (
+    Number(!!b.match) - Number(!!a.match) ||
+    // "|| 0" covers two missing scores, whose difference is NaN
+    (toScore(b.score) - toScore(a.score) || 0)
+  );
+};
+
+const getCandidateRowId = (row: { id?: unknown }, index: number) =>
+  typeof row.id === "string" ? row.id : String(index);
+
 const makeData = (
   rawData: ReturnType<typeof selectCellMetadataTableFormat>,
 ) => {
@@ -116,16 +135,9 @@ const makeData = (
     });
 
     const data = [...metadata]
-      .sort((a, b) => {
-        if (a.match) {
-          return -1;
-        }
-        if (b.match) {
-          return 1;
-        }
-        return 1;
-      })
+      .sort(compareCandidates)
       .map((metadataItem) => {
+        // score is kept even when not shown, to re-sort on selection changes
         return Object.keys(metaToView).reduce(
           (acc, key) => {
             let value = metadataItem[key as keyof BaseMetadata];
@@ -138,7 +150,7 @@ const makeData = (
 
             return acc;
           },
-          {} as Record<string, any>,
+          { score: metadataItem.score } as Record<string, any>,
         );
       })
       .map((item) => {
@@ -532,7 +544,8 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
 
           return {
             columns: colState,
-            data: newData,
+            // the new match moves to the top of the list
+            data: newData.sort(compareCandidates),
           };
         });
       }
@@ -996,6 +1009,7 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
               flexGrow={1}
               columns={columns}
               data={data}
+              getRowId={getCandidateRowId}
               loading={loading}
               onDeleteRow={handleDeleteRow}
               onSelectedRowChange={handleSelectedRowChange}
