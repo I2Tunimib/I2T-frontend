@@ -525,7 +525,7 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
               selected: false,
               match: false,
             };
-          }).sort((a: any, b: any) => (b.match ? 1 : 0) - (a.match ? 1 : 0));;
+          }).sort((a: any, b: any) => (b.match ? 1 : 0) - (a.match ? 1 : 0));
 
           return {
             columns: colState,
@@ -790,8 +790,21 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
   };
 
   return cell ? (
-    <Dialog maxWidth="lg" open={open} onClose={handleCancel}>
-      <Stack height="100%" minHeight="600px">
+    <Dialog
+      maxWidth="lg"
+      fullWidth
+      open={open}
+      onClose={handleCancel}
+      PaperProps={{
+        sx: {
+          height: "85vh",
+          maxHeight: "85vh",
+          display: "flex",
+          flexDirection: "column",
+        },
+      }}
+    >
+      <Stack height="100%" minHeight={0} sx={{ overflow: "hidden" }}>
         <Stack direction="row" gap="8px" alignItems="center" padding="16px">
           <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
             {cell.annotationMeta && cell.annotationMeta.annotated && (

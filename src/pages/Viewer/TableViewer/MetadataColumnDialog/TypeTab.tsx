@@ -556,8 +556,13 @@ const TypeTab: FC<TypeTabProps> = ({ addEdit, currentKind, currentDatatype }) =>
   };
 
   return types ? (
-    <Stack position="sticky" top="0" zIndex={10} bgcolor="#FFF">
-      <Stack direction="column" paddingLeft="16px" paddingBottom="10px">
+    <Stack
+      flex="1 1 0"
+      minHeight={0}
+      bgcolor="#FFF"
+      sx={{ overflow: "hidden" }}
+    >
+      <Stack direction="column" paddingLeft="16px" paddingBottom="10px" sx={{ flexShrink: 0 }}>
         <Typography color="textSecondary">
           In the following list is shown the frequency of the types which are
           present in the column
@@ -571,6 +576,7 @@ const TypeTab: FC<TypeTabProps> = ({ addEdit, currentKind, currentDatatype }) =>
             flexWrap="wrap"
             padding="0px 16px"
             gap={1}
+            sx={{ flexShrink: 0 }}
           >
             {kind === "literal" && (
               <Stack spacing={2}>
@@ -753,7 +759,7 @@ const TypeTab: FC<TypeTabProps> = ({ addEdit, currentKind, currentDatatype }) =>
       /> */}
       <DeferredTable
         flexGrow={1}
-        stickyHeaderTop="61.5px"
+        stickyHeaderTop="0px"
         columns={columns}
         data={data}
         disableDelete={true}

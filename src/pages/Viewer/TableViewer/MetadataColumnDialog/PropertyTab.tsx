@@ -653,7 +653,7 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
   };
 
   return (
-    <>
+    <Stack flex="1 1 0" minHeight={0} sx={{ overflow: "hidden" }}>
       {
         /*data.length > 0 && */ API.ENDPOINTS.SAVE && !isViewOnly && (
           <Stack
@@ -663,6 +663,7 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
             flexWrap="wrap"
             padding="0px 16px"
             gap={1}
+            sx={{ flexShrink: 0 }}
           >
             {isLiteral && (
               <Typography color="text.secondary">
@@ -783,7 +784,7 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
       {!isLiteral && (
         <DeferredTable
           flexGrow={1}
-          stickyHeaderTop="61.5px"
+          stickyHeaderTop="0px"
           columns={columns}
           data={data}
           loading={loading}
@@ -792,7 +793,7 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
           showRadio={!!API.ENDPOINTS.SAVE && !isViewOnly}
         />
       )}
-    </>
+    </Stack>
   );
 };
 

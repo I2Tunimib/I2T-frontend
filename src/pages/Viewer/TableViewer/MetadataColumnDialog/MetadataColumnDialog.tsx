@@ -54,14 +54,17 @@ const TabPanel: FC<TabPanelProps> = (props) => {
 
   return value === index ? (
     <Stack
-      flexGrow={1}
+      flex="1 1 0"
+      minHeight={0}
       role="tabpanel"
       hidden={value !== index}
       id={`simple-tabpanel-${index}`}
       aria-labelledby={`simple-tab-${index}`}
       {...other}
     >
-      <Stack flexGrow={1}>{children}</Stack>
+      <Stack flex="1 1 0" minHeight={0} sx={{ overflow: "hidden" }}>
+        {children}
+      </Stack>
     </Stack>
   ) : null;
 };
@@ -274,8 +277,8 @@ const Content = () => {
   };
 
   return (
-    <Stack>
-      <Stack direction="row" alignItems="center" marginTop="16px" gap="8px">
+    <Stack height="100%" minHeight={0} sx={{ overflow: "hidden" }}>
+      <Stack direction="row" alignItems="center" marginTop="16px" gap="8px" sx={{ flexShrink: 0 }}>
         <Stack flexWrap="wrap">
           <InputLabel style={{ marginLeft: 16 }} id="column-label">
             <Typography variant="h5">
@@ -407,6 +410,7 @@ const Content = () => {
           top: 0,
           zIndex: 10,
           backgroundColor: "#FFF",
+          flexShrink: 0,
         }}
         value={value}
         onChange={handleChange}
@@ -414,7 +418,7 @@ const Content = () => {
         <Tab label="Column types" {...a11yProps(0)} />
         <Tab label="Column properties" {...a11yProps(1)} />
       </Tabs>
-      <Stack minHeight="600px">
+      <Stack flex="1 1 0" minHeight={0} sx={{ overflow: "hidden" }}>
         <Stack position="sticky" top={0} zIndex={10} bgcolor="#FFF">
           <Stack paddingLeft="16px" paddingTop="16px" paddingBottom="8px">
             {metadata?.column?.status !== "empty" ? (
@@ -499,7 +503,19 @@ const MetadataColumnDialog: FC<DialogProps> = ({
   ...props
 }) => {
   return (
-    <Dialog maxWidth={maxWidth} {...props}>
+    <Dialog
+      maxWidth={maxWidth}
+      fullWidth
+      PaperProps={{
+        sx: {
+          height: "87vh",
+          maxHeight: "87vh",
+          display: "flex",
+          flexDirection: "column",
+        },
+      }}
+      {...props}
+    >
       <Content />
     </Dialog>
   );

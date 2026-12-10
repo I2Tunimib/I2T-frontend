@@ -17,6 +17,7 @@ import {
   PropsWithChildren,
   useRef,
   useState,
+  useEffect,
 } from "react";
 import {
   Row,
@@ -33,6 +34,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import { CheckBox } from "@mui/icons-material";
+import { useDynamicPageSize } from "@services/utils/dynamicPageSize";
 import {
   Table,
   TableHead,
@@ -147,6 +149,34 @@ export default function CustomTable<T extends Record<string, unknown>>(
   const [expanded, setExpanded] = useState({});
   const [sorting, setSorting] = useState([]);
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
+  const dynamicPageSize = useDynamicPageSize({
+    containerId: "custom-table-body-wrap",
+    headerId: "custom-table-head",
+    rowSelector: "tbody tr",
+    fallbackRowHeight: 52,
+    minPageSize: 3,
+    maxPageSize: 50,
+    depsKey: data.length,
+  });
+
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: dynamicPageSize,
+  });
+
+  useEffect(() => {
+    setPagination((prev) => {
+      const maxPageIndex = Math.max(0, Math.ceil(data.length / dynamicPageSize) - 1);
+      const nextPageIndex = Math.min(prev.pageIndex, maxPageIndex);
+      if (prev.pageSize === dynamicPageSize && prev.pageIndex === nextPageIndex) {
+        return prev;
+      }
+      return {
+        pageIndex: nextPageIndex,
+        pageSize: dynamicPageSize,
+      };
+    });
+  }, [dynamicPageSize, data.length]);
 
   const handleRowClick = (row: Row<T>) => {
     console.log("Row clicked:", row);
@@ -182,10 +212,12 @@ export default function CustomTable<T extends Record<string, unknown>>(
         columnVisibility,
         expanded,
         sorting,
+      pagination,
       },
       onColumnVisibilityChange: setColumnVisibility,
       onExpandedChange: setExpanded,
       onSortingChange: setSorting,
+      onPaginationChange: setPagination,
       getCoreRowModel: getCoreRowModel(),
       getExpandedRowModel: getExpandedRowModel(),
       getSortedRowModel: getSortedRowModel(),
@@ -218,13 +250,13 @@ export default function CustomTable<T extends Record<string, unknown>>(
   };
 
   return (
-    <Stack position="relative" flexGrow={1}>
+    <Stack position="relative" flexGrow={1} minHeight={0} sx={{ overflow: "hidden" }}>
       {loading && (
         <TableLoadingOverlay>
           <CircularProgress />
         </TableLoadingOverlay>
       )}
-      <Box padding="5px 16px" marginTop="12px" borderTop="1px solid #f0f0f0">
+      <Box padding="5px 16px" marginTop="12px" borderTop="1px solid #f0f0f0" sx={{ flexShrink: 0 }}>
         <ColumnHide
           indeterminate={toggleAllProps}
           allColumns={allColumnsWithToggleProps}
@@ -235,12 +267,18 @@ export default function CustomTable<T extends Record<string, unknown>>(
           position: "relative",
           display: "flex",
           flexDirection: "column",
-          flexGrow: 1,
+          flex: "1 1 0",
+          minHeight: 0,
+          overflow: "hidden",
         }}
       >
         <Box
+          id="custom-table-body-wrap"
           sx={{
-            flexGrow: 1,
+            flex: "1 1 0",
+            minHeight: 0,
+            overflowX: "auto",
+            overflowY: "hidden",
             ...(data.length === 0 && {
               display: "flex",
               alignItems: "center",
@@ -250,7 +288,7 @@ export default function CustomTable<T extends Record<string, unknown>>(
         >
           {data.length > 0 ? (
             <Table>
-              <TableHead stickyHeaderTop={stickyHeaderTop}>
+              <TableHead id="custom-table-head" stickyHeaderTop={stickyHeaderTop}>
                 {
                   // Loop over the header rows
                   table.getHeaderGroups().map((headerGroup) => (
