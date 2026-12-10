@@ -241,9 +241,9 @@ const Table: FC<TableProps> = ({
           enableSorting: true,
           enableResizing: false,
           enableColumnPinning: false,
-          size: 24,
-          minSize: 24,
-          maxSize: 24,
+          size: 56,
+          minSize: 56,
+          maxSize: 56,
           cell: ({ row }) => <div>{row.index + 1}</div>,
           getIsPinned: () => 'left',
       }]

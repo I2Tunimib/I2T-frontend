@@ -66,6 +66,15 @@ const Td = styled.td<{
   ...(dense && {
     padding: "0px",
   }),
+  // Keep the row-number column at the same fixed width as its header cell
+  // and clip its content, so nothing from the next column overlaps it.
+  ...(columnId === "index" && {
+    width: 56,
+    minWidth: 56,
+    maxWidth: 56,
+    overflow: "hidden",
+    boxSizing: "border-box" as const,
+  }),
 }));
 
 /**
@@ -145,7 +154,7 @@ const TableRowCell: FC<TableRowCellProps> = ({
       onClick={(event) => handleSelectCell(event)}
       onContextMenu={handleOnContextMenu}
       dense={dense}
-      style={{ width: cell.column.getSize() }}
+      style={columnId === "index" ? undefined : { width: cell.column.getSize() }}
     >
       {columnId === "index" ? (
         children

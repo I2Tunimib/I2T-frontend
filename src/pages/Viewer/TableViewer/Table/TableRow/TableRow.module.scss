@@ -1,5 +1,5 @@
 .TableRow {
-  background-color: #FFF;
+  background-color: #fff;
   // border-bottom: 1px solid #ededed;
   // apply style to rows on hover
   &:hover {
@@ -10,11 +10,10 @@
   }
   // apply to all rows but header row and last row
   &:not(:only-child) {
-    
   }
 
   & > :first-child {
-    width: 2%;
+    width: 28px;
   }
 
   & > :not(:first-child) {
