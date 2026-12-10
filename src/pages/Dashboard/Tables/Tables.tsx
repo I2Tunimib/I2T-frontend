@@ -51,6 +51,7 @@ import { selectIsLoggedIn } from "@store/slices/auth/auth.selectors";
 import { getTablesByDataset } from "@store/slices/datasets/datasets.thunk";
 import React, { FC, useCallback, useEffect, useState, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useDynamicGridPageSize } from '@services/utils/dynamicPageSize';
 import globalStyles from "@styles/globals.module.scss";
 import styles from "@components/kit/TableListView/TableListView.module.scss";
 import { useSnackbar } from "notistack";
@@ -133,12 +134,53 @@ const Tables: FC<TablesProps> = ({ onSelectionChange, viewType, selectedRows = [
     }
   }, [isComplianceOpen, isDependenciesPanelOpen]);
 
+  const isGridReady = useMemo(() => {
+    const targetRows = selectedRows.length > 0 ? selectedRows : rows;
+    if (targetRows.length === 0) return true;
+    return targetRows.every((t) => !!snapshots[t.id]);
+  }, [selectedRows, snapshots]);
+
+  const totalItems = selectedRows.length > 0 ? selectedRows.length : rows.length;
+
+  const dynamicPageSize = useDynamicGridPageSize({
+    containerId: "table-grid-view",
+    gridId: "table-grid",
+    footerId: "grid-footer",
+    itemSelector: "#table-grid > *",
+    minCardWidth: 320,
+    gap: 20,
+    fallbackCardHeight: 440,
+    minPageSize: 3,
+    maxPageSize: 50,
+    depsKey: `${viewType}-${isGridReady}-${totalItems}`,
+  });
+
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: dynamicPageSize,
+  });
+
+  useEffect(() => {
+    setPagination((prev) => {
+      const maxPageIndex = Math.max(0, Math.ceil(totalItems / dynamicPageSize) - 1);
+      const nextPageIndex = Math.min(prev.pageIndex, maxPageIndex);
+      if (prev.pageSize === dynamicPageSize && prev.pageIndex === nextPageIndex) {
+        return prev;
+      }
+      return {
+        pageIndex: nextPageIndex,
+        pageSize: dynamicPageSize,
+      };
+    });
+  }, [dynamicPageSize, totalItems]);
+
   const table = useReactTable({
     data: selectedRows.length > 0 ? selectedRows : rows,
     columns: [],
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: 4 } },
+    state: { pagination },
+    onPaginationChange: setPagination,
   });
 
   const auth = useAppSelector(selectIsLoggedIn);
@@ -169,12 +211,6 @@ const Tables: FC<TablesProps> = ({ onSelectionChange, viewType, selectedRows = [
   const handleSnapshotReady = (tableId: string, imgUrl: string) => {
     setSnapshots((prev) => ({ ...prev, [tableId]: imgUrl }));
   };
-
-  const isGridReady = useMemo(() => {
-    const targetRows = selectedRows.length > 0 ? selectedRows : rows;
-    if (targetRows.length === 0) return true;
-    return targetRows.every((t) => !!snapshots[t.id]);
-  }, [selectedRows, snapshots]);
 
   const getTablePermission = useCallback(
     (tableRow: any): "rw" | "ro" => {
@@ -531,9 +567,19 @@ const Tables: FC<TablesProps> = ({ onSelectionChange, viewType, selectedRows = [
         />
       )}
       <Box
-        sx={{ display: "flex", flex: 1, overflow: "hidden", minHeight: 400 }}
+        sx={{ display: "flex", flex: 1, minHeight: 0, height: "100%", overflow: "hidden" }}
       >
-        <Box sx={{ flex: 1, overflow: "auto", minWidth: 0 }}>
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 0,
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+          }}
+        >
           {loading ? (
             <LinearProgress />
           ) : viewType === "raw" ? (
@@ -551,12 +597,15 @@ const Tables: FC<TablesProps> = ({ onSelectionChange, viewType, selectedRows = [
             />
           ) : (
             <Box
+              id="table-grid-view"
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                height: "100%",
+                flex: 1,
+                minHeight: 0,
+                minWidth: 0,
                 width: "100%",
-                overflow: "hidden"
+                overflow: "auto"
               }}
             >
               {!isGridReady ? (
@@ -592,10 +641,20 @@ const Tables: FC<TablesProps> = ({ onSelectionChange, viewType, selectedRows = [
               ) : (
                 <>
                   <Box
+                    id="table-grid"
                     display="grid"
                     gridTemplateColumns="repeat(auto-fill, minmax(320px, 1fr))"
+                    gridAutoRows="max-content"
                     gap="20px"
                     padding="24px"
+                    sx={{
+                      flex: 1,
+                      minHeight: 0,
+                      minWidth: 0,
+                      overflowX: "hidden",
+                      overflowY: "auto",
+                      alignContent: "start",
+                    }}
                   >
                     {table.getRowModel().rows.map((row) => (
                       <TableGridView
@@ -611,13 +670,15 @@ const Tables: FC<TablesProps> = ({ onSelectionChange, viewType, selectedRows = [
                       />
                     ))}
                   </Box>
-                  <Footer
-                    pageIndex={table.getState().pagination.pageIndex}
-                    pageCount={table.getPageCount()}
-                    gotoPage={table.setPageIndex}
-                    nextPage={table.nextPage}
-                    previousPage={table.previousPage}
+                  <div id="grid-footer" style={{ flexShrink: 0 }}>
+                    <Footer
+                      pageIndex={table.getState().pagination.pageIndex}
+                      pageCount={table.getPageCount()}
+                      gotoPage={table.setPageIndex}
+                      nextPage={table.nextPage}
+                      previousPage={table.previousPage}
                   />
+                  </div>
                 </>
               )}
             </Box>
