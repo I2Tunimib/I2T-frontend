@@ -14,7 +14,7 @@ import { MainLayout } from "@components/layout";
 import { useAppDispatch, useAppSelector } from "@hooks/store";
 import { selectIsLoggedIn } from "@store/slices/auth/auth.selectors";
 import { FC, useEffect, useState, useMemo } from "react";
-import { IconButtonTooltip, SplitButton } from "@components/core";
+import { IconButtonTooltip } from "@components/core";
 import {
   Link,
   Redirect,
@@ -193,7 +193,7 @@ const Dashboard: FC<any> = () => {
       sidebarCollapsed={sidebarCollapsed}
       sibebarCollapseChange={() => setSidebarCollapsed((old) => !old)}
     >
-      <div className={styles.Header}>
+      <div id="dashboard-header" className={styles.Header}>
         <div className={styles.Column}>
           <div className={clsx(styles.Row)}>
             <Breadcrumbs
@@ -247,6 +247,7 @@ const Dashboard: FC<any> = () => {
                 &nbsp;selected
               </div>
             )}
+            {/*
             {API.ENDPOINTS.PROCESS_START &&
               API.ENDPOINTS.PROCESS_START.length > 0 && (
                 <SplitButton
@@ -256,6 +257,7 @@ const Dashboard: FC<any> = () => {
                   options={API.ENDPOINTS.PROCESS_START.map(({ name }) => name)}
                 />
               )}
+             */}
           </div>
         </div>
         <Stack direction="row" alignItems="center" gap="12px">
@@ -331,7 +333,7 @@ const Dashboard: FC<any> = () => {
           </ToggleButtonGroup>
         </Stack>
       </div>
-      <div className={styles.TableContainer}>
+      <div id="table-container" className={styles.TableContainer}>
         <Switch>
           <Route exact path={path}>
             {viewType === 'raw' ? (

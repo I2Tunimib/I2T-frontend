@@ -1,5 +1,13 @@
+.TableScroll {
+  flex: 1;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
 .Root {
-  table-layout: fixed;
+  width: 100%;
+  table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -20,37 +28,64 @@
   }
 }
 
+.Fixed {
+  width: 1%;
+  white-space: nowrap;
+}
+
 .Actions {
+  display: flex;
+  align-items: center;
   opacity: 0;
   transform: translateX(20px);
   transition: all 200ms ease-out;
+  white-space: nowrap;
 
   Button {
     text-transform: none;
+    white-space: nowrap;
   }
 }
 
 .Th {
-  padding: 10px 0px;
+  padding-left: 10px;
+  padding-right: 10px;
   text-align: left;
-  width: 1%;
   border-bottom: 1px solid #ededed;
+  white-space: nowrap;
 
-  &.Fixed {
-    width: 100px;
+  &:first-child {
+    padding-left: 0 !important;
+    padding-right: 10px !important;
   }
 
   .HeaderButton {
+    margin-top: 10px;
+    margin-bottom: 10px;
     margin-left: -10px;
     text-transform: none;
+    white-space: nowrap;
+
+    .Fixed & {
+      min-width: 0 !important;
+      margin-left: 0;
+      padding: 4px;
+    }
   }
 }
 
 .Td {
+  padding-left: 10px;
+  padding-right: 10px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid #ededed;
   white-space: nowrap;
+
+  &:first-child {
+    padding-left: 0 !important;
+    padding-right: 10px !important;
+  }
 }
 
 .StartButton {

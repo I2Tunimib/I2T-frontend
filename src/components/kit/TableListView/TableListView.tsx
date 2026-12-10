@@ -4,7 +4,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useLayoutEffect
 } from 'react';
 import {
   Row,
@@ -18,10 +17,11 @@ import {
 import clsx from 'clsx';
 import {
   Pagination, Checkbox,
-  Button, useMediaQuery
+  Button,
 } from '@mui/material';
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
 import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
+import { useDynamicPageSize } from '@services/utils/dynamicPageSize';
 import styles from './TableListView.module.scss';
 
 interface TableListViewProps<TData extends object> {
@@ -64,7 +64,7 @@ const Footer: FC<FooterProps> = ({
   };
 
   return (
-    <div className={styles.FooterContainer}>
+    <div id="table-list-footer" className={styles.FooterContainer}>
       <Pagination
         onChange={handleChange}
         count={pageCount}
@@ -109,35 +109,33 @@ const TableListView: FC<TableListViewProps> = ({
   onChangeRowSelected,
   rowSelection,
 }) => {
-  const match = useMediaQuery('(max-width:1230px)');
   const containerRef = useRef<HTMLDivElement>(null);
-  const [pagination, setPagination] = useState({
-    pageIndex: 0,
-    pageSize: 8,
+  const dynamicPageSize = useDynamicPageSize({
+    containerId: 'table-container',
+    headerId: 'table-list-head',
+    footerId: 'table-list-footer',
+    rowSelector: 'tbody tr',
+    fallbackRowHeight: 48,
+    minPageSize: 3,
+    maxPageSize: 50,
+    depsKey: data.length,
   });
 
-  useLayoutEffect(() => {
-    const updatePageSize = () => {
-      if (containerRef.current) {
-        const containerHeight = containerRef.current.clientHeight;
-        const footerHeight = 20;
-        const rowHeight = 48;
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: dynamicPageSize,
+  });
 
-        const availableHeight = containerHeight - footerHeight;
-        const calculatedRows = Math.floor(availableHeight / rowHeight);
-        const newSize = calculatedRows > 3 ? calculatedRows : 3;
-
-        setPagination((prev) => ({
-          ...prev,
-          pageSize: newSize,
-        }));
-      }
-    };
-
-    updatePageSize();
-    window.addEventListener('resize', updatePageSize);
-    return () => window.removeEventListener('resize', updatePageSize);
-  }, []);
+  useEffect(() => {
+    setPagination((prev) => {
+      if (prev.pageSize === dynamicPageSize) return prev;
+      const maxPageIndex = Math.max(0, Math.ceil(data.length / dynamicPageSize) - 1);
+      return {
+        pageIndex: Math.min(prev.pageIndex, maxPageIndex),
+        pageSize: dynamicPageSize,
+      };
+    });
+  }, [dynamicPageSize, data.length]);
 
   const extraColumns: ColumnDef<any>[] = [
     {
@@ -218,48 +216,54 @@ const TableListView: FC<TableListViewProps> = ({
         overflow: 'hidden'
       }}
     >
-      <table className={styles.Root}>
-        <thead className={styles.THead}>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th
-                  key={header.id}
-                  className={clsx(
-                    styles.Th,
-                    {
-                      [styles.Fixed]: header.id !== 'selection' && header.id !== 'icon'
-                    }
+      <div className={styles.TableScroll}>
+        <table className={styles.Root}>
+          <thead id="table-list-head" className={styles.THead}>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    className={clsx(styles.Th, {
+                      [styles.Fixed]: header.id === 'selection' || header.id === 'icon',
+                    })}
+                    onClick={header.column.getToggleSortingHandler()}
+                  >
+                    {header.id !== 'selection' && header.id !== 'icon' && (
+                      <Button
+                        color="inherit"
+                        className={styles.HeaderButton}
+                        endIcon={header.column.getIsSorted()
+                          ? header.column.getIsSorted() === 'desc'
+                            ? <ArrowDownwardRoundedIcon color="action" />
+                            : <ArrowUpwardRoundedIcon color="action" />
+                          : null}>
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                      </Button>
                     )}
-                  onClick={header.column.getToggleSortingHandler()}
-                >
-                  <Button
-                    color="inherit"
-                    className={styles.HeaderButton}
-                    endIcon={header.column.getIsSorted()
-                      ? header.column.getIsSorted() === 'desc'
-                        ? <ArrowDownwardRoundedIcon color="action" />
-                        : <ArrowUpwardRoundedIcon color="action" />
-                      : null}>
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                  </Button>
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className={styles.Tr} {...rowPropGetter(row)}>
-              {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className={styles.Td}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {table.getRowModel().rows.map((row) => (
+              <tr key={row.id} className={styles.Tr} {...rowPropGetter(row)}>
+                {row.getVisibleCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    className={clsx(styles.Td, {
+                      [styles.Fixed]: cell.column.id === 'selection' || cell.column.id === 'icon',
+                    })}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <Footer {...paginationProps} />
     </div>
   );
