@@ -1,4 +1,4 @@
-import { FC, useState, useEffect } from "react";
+import { FC, useState, useEffect, useCallback } from "react";
 import { useAppSelector } from "@hooks/store";
 import {
   Box,
@@ -19,7 +19,11 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  IconButton,
+  Tooltip,
+  CircularProgress,
 } from "@mui/material";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import { selectCurrentTable } from "@store/slices/table/table.selectors";
@@ -29,11 +33,15 @@ import { useParams } from "react-router-dom";
 interface EvaluatorContentProps {
   tableId?: string;
   datasetId?: string;
+  /** True while this content is visible; the State of the World is reloaded
+   *  every time it becomes visible again (panel reopened, tab re-selected). */
+  active?: boolean;
 }
 
 const EvaluatorContent: FC<EvaluatorContentProps> = ({
   tableId: propTableId,
   datasetId: propDatasetId,
+  active = true,
 }) => {
   const { datasetId: paramDatasetId, tableId: paramTableId } = useParams<{
     datasetId: string;
@@ -46,16 +54,59 @@ const EvaluatorContent: FC<EvaluatorContentProps> = ({
   const [policyText, setPolicyText] = useState<string>("");
   const [sotwCsvText, setSotwCsvText] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const [isRawView, setIsRawView] = useState<boolean>(false);
   const [evaluationResult, setEvaluationResult] = useState<any>(null);
 
+  // Minimal RFC 4180 parser: asset IRIs can contain commas (column names),
+  // in which case the cell is quoted and may hold escaped quotes ("").
   const parseCsv = (csvString: string) => {
-    if (!csvString.trim()) return { headers: [], rows: [] };
-    const lines = csvString.trim().split(/\r?\n/);
-    const headers = lines[0].split(",").map((h) => h.replace(/^"|"$/g, "").trim());
-    const rows = lines.slice(1).map((line) => line.split(",").map((cell) => cell.replace(/^"|"$/g, "").trim()));
-    return { headers, rows };
+    if (!csvString.trim()) return { headers: [], rows: [] as string[][] };
+    const records: string[][] = [];
+    let row: string[] = [];
+    let cell = "";
+    let inQuotes = false;
+    const text = csvString.trim();
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        row.push(cell);
+        cell = "";
+      } else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell);
+        records.push(row);
+        row = [];
+        cell = "";
+      } else {
+        cell += ch;
+      }
+    }
+    row.push(cell);
+    records.push(row);
+    const [headers, ...rows] = records;
+    return { headers: headers.map((h) => h.trim()), rows };
   };
+
+  // "…/odrl/2/Asset http://…/dcat#spatialResolution" -> "Asset · spatialResolution"
+  const shortName = (iri: string) =>
+    iri.split("/").pop()?.split("#").pop() || iri;
+  const headerLabel = (header: string) =>
+    header
+      .split(" ")
+      .map(shortName)
+      .join(" · ");
 
   const { headers: csvHeaders, rows: csvRows } = parseCsv(sotwCsvText);
 
@@ -67,26 +118,27 @@ const EvaluatorContent: FC<EvaluatorContentProps> = ({
     }
   }, [tableInstance?.odrlPolicies]);
 
-  useEffect(() => {
-    const fetchSotwCsv = async () => {
-      if (!datasetId || !tableId) return;
-      setLoading(true);
-      try {
-        const response = await tableAPI.exportTable("State of the World (CSV)", {
-          datasetId,
-          tableId,
-        });
-        setSotwCsvText(response.data);
-      } catch (err) {
-        console.error("Failed to load SoTW CSV:", err);
-        setSotwCsvText("");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSotwCsv();
+  const fetchSotwCsv = useCallback(async () => {
+    if (!datasetId || !tableId) return;
+    setRefreshing(true);
+    try {
+      const response = await tableAPI.exportTable("State of the World (CSV)", {
+        datasetId,
+        tableId,
+      });
+      setSotwCsvText(response.data);
+    } catch (err) {
+      console.error("Failed to load SoTW CSV:", err);
+      setSotwCsvText("");
+    } finally {
+      setRefreshing(false);
+    }
   }, [datasetId, tableId]);
+
+  // Load on mount and every time the content becomes visible again.
+  useEffect(() => {
+    if (active) fetchSotwCsv();
+  }, [active, fetchSotwCsv]);
 
   const handleEvaluatePolicy = async () => {
     if (!policyText.trim() || !sotwCsvText.trim()) return;
@@ -182,16 +234,34 @@ const EvaluatorContent: FC<EvaluatorContentProps> = ({
                 {isRawView ? "CSV Text (Raw)" : "Structured Table View"}
               </Typography>
             </Box>
-            <FormControlLabel
-              control={
-                <Switch
-                  size="small"
-                  checked={isRawView}
-                  onChange={(e) => setIsRawView(e.target.checked)}
-                />
-              }
-              label={<Typography variant="caption">Raw View</Typography>}
-            />
+            <Stack direction="row" alignItems="center" spacing={0.5}>
+              <Tooltip title="Refresh the State of the World">
+                <span>
+                  <IconButton
+                    size="small"
+                    aria-label="Refresh State of the World"
+                    onClick={fetchSotwCsv}
+                    disabled={refreshing}
+                  >
+                    {refreshing ? (
+                      <CircularProgress size={16} />
+                    ) : (
+                      <RefreshRoundedIcon fontSize="small" />
+                    )}
+                  </IconButton>
+                </span>
+              </Tooltip>
+              <FormControlLabel
+                control={
+                  <Switch
+                    size="small"
+                    checked={isRawView}
+                    onChange={(e) => setIsRawView(e.target.checked)}
+                  />
+                }
+                label={<Typography variant="caption">Raw View</Typography>}
+              />
+            </Stack>
           </Stack>
 
           {isRawView ? (
@@ -229,9 +299,7 @@ const EvaluatorContent: FC<EvaluatorContentProps> = ({
                           whiteSpace: "nowrap",
                         }}
                       >
-                        <span title={header}>
-                          {header.split("/").pop()?.split("#").pop() || header}
-                        </span>
+                        <span title={header}>{headerLabel(header)}</span>
                       </TableCell>
                     ))}
                   </TableRow>
