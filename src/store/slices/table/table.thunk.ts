@@ -709,6 +709,39 @@ export const deleteOperationAndRedo = createAsyncThunk(
   },
 );
 
+/**
+ * Log a RESET marker: the pipeline is rebuilt starting from the last reset.
+ * Older operations stay in the log file; they are just no longer shown.
+ */
+export const resetPipeline = createAsyncThunk(
+  `${ACTION_PREFIX}/resetPipeline`,
+  async (_: void, { getState, dispatch }) => {
+    const { table } = getState() as RootState;
+    const { tableInstance } = table.entities;
+    if (!tableInstance.idDataset || !tableInstance.id) return;
+
+    // Restore the table like Undo does, for every step. Only the local state
+    // is reverted: unlike undoWithSync, the logged operations are NOT removed
+    // from the backend log, they just end up before the RESET marker.
+    const { undoPointer } = table._draft;
+    if (undoPointer >= 0) {
+      dispatch(undo((undoPointer + 1) as any));
+    }
+
+    await tableAPI.trackTable(
+      String(tableInstance.idDataset),
+      String(tableInstance.id),
+      { operationType: "RESET" },
+    );
+    await dispatch(
+      getDependencies({
+        tableId: tableInstance.id,
+        datasetId: tableInstance.idDataset,
+      }),
+    );
+  },
+);
+
 export const redoOperationFromLog = createAsyncThunk(
   `${ACTION_PREFIX}/redoOperationFromLog`,
   async ({ opId }: { opId: string }, { getState, dispatch }) => {

@@ -25,6 +25,7 @@ import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import { useAppSelector, useAppDispatch } from "@hooks/store";
 import { selectDependencies } from "@store/slices/table/table.selectors";
 import {
@@ -46,6 +47,7 @@ import { hierarchy, tree as d3tree } from "d3-hierarchy";
 import {
   deleteOperationAndRedo,
   getOperationDownstreamDeps,
+  resetPipeline,
 } from "@store/slices/table/table.thunk";
 import styles from "./DependenciesPanel.module.scss";
 
@@ -913,6 +915,17 @@ const DependenciesPanel = ({
     () => (dependencies ? buildOpMap(dependencies.operations) : {}),
     [dependencies],
   );
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [resetInProgress, setResetInProgress] = useState(false);
+  const handleConfirmReset = useCallback(async () => {
+    setResetInProgress(true);
+    try {
+      await dispatch(resetPipeline());
+    } finally {
+      setResetInProgress(false);
+      setResetConfirmOpen(false);
+    }
+  }, [dispatch]);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [downstreamIds, setDownstreamIds] = useState<string[]>([]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -1157,9 +1170,27 @@ const DependenciesPanel = ({
             </IconButton>
           </Tooltip>
         </Stack>
+        <Stack direction="row" alignItems="center">
+          {!readonly && (
+            <Tooltip title="Reset pipeline (older operations are kept in the log but hidden)">
+              <span>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  startIcon={<RestartAltRoundedIcon fontSize="small" />}
+                  onClick={() => setResetConfirmOpen(true)}
+                  disabled={!dependencies || dependencies.operationsCount === 0}
+                  sx={{ mr: 1 }}
+                >
+                  Reset
+                </Button>
+              </span>
+            </Tooltip>
+          )}
         <IconButton size="small" onClick={onClose} aria-label="Close panel">
           <CloseRoundedIcon fontSize="small" />
         </IconButton>
+        </Stack>
       </Stack>
 
       <Tabs
@@ -1415,6 +1446,35 @@ const DependenciesPanel = ({
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseRedundantInfo}>Got it</Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={resetConfirmOpen}
+        onClose={() => !resetInProgress && setResetConfirmOpen(false)}
+      >
+        <DialogTitle>Reset pipeline?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            The table is restored to its last saved state, like Undo, and the
+            pipeline starts again from here. Earlier operations are not deleted
+            from the log, they are just no longer shown here.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setResetConfirmOpen(false)}
+            disabled={resetInProgress}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleConfirmReset}
+            disabled={resetInProgress}
+            variant="contained"
+          >
+            Reset
+          </Button>
         </DialogActions>
       </Dialog>
     </Drawer>
