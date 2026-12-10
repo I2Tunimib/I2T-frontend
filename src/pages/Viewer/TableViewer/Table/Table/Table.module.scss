@@ -6,7 +6,6 @@
 
     &.HeaderExpanded {
         border-top: 1px solid #ededed;
-        transform: translateY(250px);
     }
 }
 
@@ -16,6 +15,7 @@
     left: 0;
     height: 250px;
     width: 100%;
+    z-index: 15;
 }
 
 .Canvas {

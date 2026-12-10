@@ -32,6 +32,7 @@ import {
 } from "@dnd-kit/sortable";
 import { BaseMetadata } from '@store/slices/table/interfaces/table';
 import clsx from 'clsx';
+import { useDynamicPageSize } from "@services/utils/dynamicPageSize";
 import TableHead from '../TableHead';
 import TableHeaderCell from '../TableHeaderCell';
 import TableRoot from '../TableRoot';
@@ -251,11 +252,6 @@ const Table: FC<TableProps> = ({
     return [...indexColumn, ...columns];
   }, [columns, columnVisibility]);
 
-  const [pagination, setPagination] = useState({
-    pageIndex: 0,
-    pageSize: 17,
-  });
-
   const filteredData = useMemo(() => {
     if (!searchFilter?.globalFilter || searchFilter.globalFilter.length === 3) {
       return data;
@@ -263,6 +259,29 @@ const Table: FC<TableProps> = ({
     const colIds = allColumns.map((col) => col.id);
     return initialFilter(data, colIds, searchFilter.globalFilter);
   }, [data, allColumns, searchFilter?.globalFilter, initialFilter]);
+
+  const dynamicPageSize = useDynamicPageSize({
+    containerId: "main-table-container",
+    headerId: "thead",
+    toolbarId: headerExpanded ? "svg-relations-container" : undefined,
+    rowSelector: "tbody tr",
+    fallbackRowHeight: dense ? 34 : 42,
+    minPageSize: 3,
+    maxPageSize: 100,
+    depsKey: `${filteredData.length}-${headerExpanded}-${dense}`,
+  });
+
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: dynamicPageSize,
+  });
+
+  useEffect(() => {
+    setPagination((prev) => {
+      if (prev.pageSize === dynamicPageSize) return prev;
+      return { ...prev, pageIndex: 0, pageSize: dynamicPageSize };
+    });
+  }, [dynamicPageSize]);
 
   const table = useReactTable({
     data: filteredData,
@@ -336,13 +355,15 @@ const Table: FC<TableProps> = ({
   return (
     <>
       {headerExpanded && (
-        <SvgContainer
-          headerExpanded={headerExpanded}
-          columnRefs={columnRefs}
-          columns={columns}
-          className={styles.SvgContainer}
-          onPathMouseEnter={handlePathMouseEnter}
-          onPathMouseLeave={handlePathMouseLeave} />
+        <div id="svg-relations-container" style={{ height: 250, flexShrink: 0 }}>
+          <SvgContainer
+            headerExpanded={headerExpanded}
+            columnRefs={columnRefs}
+            columns={columns}
+            className={styles.SvgContainer}
+            onPathMouseEnter={handlePathMouseEnter}
+            onPathMouseLeave={handlePathMouseLeave} />
+        </div>
       )}
       <DndContext
         sensors={sensors}

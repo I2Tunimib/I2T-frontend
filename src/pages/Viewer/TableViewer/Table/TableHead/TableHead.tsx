@@ -4,7 +4,7 @@ import styles from './TableHead.module.scss';
  * Table head element.
  */
 const TableHead = ({ children }: any) => (
-  <thead className={styles.TableHead}>
+  <thead id="thead" className={styles.TableHead}>
     {children}
   </thead>
 );

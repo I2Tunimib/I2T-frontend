@@ -52,7 +52,7 @@ import {
 import SubToolbar from "../SubToolbar";
 import DependenciesPanel from "../DependenciesPanel";
 import CompliancePolicyPanel from "../CompliancePolicyPanel";
-import { selectDatasets } from "@store/slices/datasets/datasets.selectors";
+//import { selectDatasets } from "@store/slices/datasets/datasets.selectors";
 
 interface MenuState {
   status: Record<string, boolean>;
@@ -464,8 +464,9 @@ const TableViewer = () => {
           </Stack>
         </Alert>
       )}
-      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+      <div style={{ display: "flex", flex: 1, width: "100%", overflow: "visible" }}>
         <div
+          id="main-table-container"
           className={clsx(styles.TableContainer, {
             [styles.HeaderExpanded]: isHeaderExpanded,
           })}

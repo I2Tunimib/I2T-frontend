@@ -22,7 +22,7 @@
     }
 
     &.HeaderExpanded {
-      overflow: hidden !important;
+      overflow-x: auto;
     }
 
     .Canvas {
