@@ -2,7 +2,7 @@ import useWindowDimension from "@hooks/resize/useWindowResize";
 import Path from "@services/classes";
 import { bezierCurve, drawTo } from "@services/classes/PathOperators";
 import { isEmptyObject } from "@services/utils/objects-utils";
-import { current } from "immer";
+//import { current } from "immer";
 import { useCallback, useEffect, useRef, useState, RefObject } from "react";
 
 export interface UseSvgCoordinatorProps {
@@ -56,7 +56,7 @@ const COLORS = [
 
 const getPoint = (
   element: HTMLElement,
-  { top: svgTop = 0 }: Partial<DOMRect>,
+  { top: svgTop = 0, left: svgLeft = 0 }: Partial<DOMRect>,
   fullWidth: number,
   visibleWidth: number,
   scrollLeft: number = 0,
@@ -64,9 +64,8 @@ const getPoint = (
   // Get element position relative to viewport
   const { left, top, width } = element.getBoundingClientRect();
 
-  // Add scroll position to get correct coordinate
-  const correctedLeft = left + scrollLeft;
-  const x = correctedLeft + width / 2;
+// Compute coordinates relative to SVG container
+  const x = left - svgLeft + width / 2;
   const y = top - svgTop;
   //log all parameters
 
@@ -78,7 +77,7 @@ const getPoint = (
     fullWidth,
     visibleWidth,
     scrollLeft,
-    correctedLeft,
+    svgLeft,
     x,
     y,
   });
@@ -240,10 +239,10 @@ const useSvgCoordinator = ({
       console.log("*** current paths ***", paths);
       // get svg bounding box to compute relative measures
       const svgBB = svgRef.current.getBoundingClientRect();
-      const container = svgRef.current.parentElement;
+      const scrollContainer = (document.getElementById("main-table-container") as HTMLElement | null) || svgRef.current.parentElement;
 
-      const fullWidth = container?.scrollWidth || svgRef.current.scrollWidth;
-      const scrollLeft = container?.scrollLeft || 0;
+      const fullWidth = scrollContainer?.scrollWidth || svgRef.current.scrollWidth;
+      const scrollLeft = scrollContainer?.scrollLeft || 0;
       // height of svg container
       const { height } = svgBB;
       console.log("Container info:", {

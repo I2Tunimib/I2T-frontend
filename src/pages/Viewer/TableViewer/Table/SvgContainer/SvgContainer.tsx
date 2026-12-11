@@ -1,7 +1,7 @@
 import { SvgPathCoordinator } from "@components/kit";
 import { useAppSelector } from "@hooks/store";
 import { CoordinatorPath } from "@hooks/svg/useSvgCoordinator";
-import { isEmptyObject } from "@services/utils/objects-utils";
+//import { isEmptyObject } from "@services/utils/objects-utils";
 import { ID } from "@store/interfaces/store";
 import { selectOnExpandAction } from "@store/slices/action/action.selectors";
 import { Context } from "@store/slices/table/interfaces/table";
@@ -56,37 +56,36 @@ const SvgContainer: FC<SvgContainerProps> = ({
   const action = useAppSelector(selectOnExpandAction);
   const containerRef = useRef<SVGSVGElement>(null);
   const [scrollLeft, setScrollLeft] = useState(0);
-  const lastScrollPositionRef = useRef(0);
+  //const lastScrollPositionRef = useRef(0);
   const [hoveredPath, setHoveredPath] = useState<any>(null);
+  const getScrollContainer = (el: HTMLElement | SVGSVGElement | null) =>
+    (document.getElementById("main-table-container") as HTMLElement | null);
 
-  // Listen for scroll events on parent container
+  // Listen for scroll events on table container
   useEffect(() => {
+    if (!headerExpanded || !state.showContent) return;
+
+    const tableContainer = getScrollContainer(containerRef.current);
+    if (!tableContainer) return;
+
+    let rafId: number | null = null;
     const handleScroll = () => {
-      // Find closest scrollable parent
-      if (containerRef.current) {
-        const tableContainer = containerRef.current.closest(".TableContainer");
-        if (tableContainer) {
-          const newScrollLeft = tableContainer.scrollLeft;
-          setScrollLeft(newScrollLeft);
-          lastScrollPositionRef.current = newScrollLeft;
-        }
-      }
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        setScrollLeft(tableContainer.scrollLeft);
+      });
     };
 
-    // Find scrollable container and attach event
-    if (containerRef.current && headerExpanded) {
-      const tableContainer = containerRef.current.closest(".TableContainer");
-      if (tableContainer) {
-        // Set initial scroll position
-        setScrollLeft(lastScrollPositionRef.current);
+    // Set initial scroll position
+    setScrollLeft(tableContainer.scrollLeft);
+    tableContainer.addEventListener("scroll", handleScroll, { passive: true });
 
-        tableContainer.addEventListener("scroll", handleScroll);
-        return () => {
-          tableContainer.removeEventListener("scroll", handleScroll);
-        };
-      }
-    }
-  }, [headerExpanded, containerRef.current]);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      tableContainer.removeEventListener("scroll", handleScroll);
+    };
+  }, [headerExpanded, state.showContent]);
 
   useEffect(() => {
     if (columns && columnRefs && columnRefs.current) {
@@ -124,35 +123,30 @@ const SvgContainer: FC<SvgContainerProps> = ({
     }
   }, [columns, columnRefs, scrollLeft]); // Re-run when scroll position changes
 
+  // Show SVG paths after layout settles without overriding scrollLeft
   useEffect(() => {
-    if (columnRefs && !isEmptyObject(columnRefs.current)) {
-      if (headerExpanded) {
-        // When reopening, restore the previous scroll position
-        const restoreScrollPosition = lastScrollPositionRef.current;
-
-        setTimeout(() => {
-          setState((old) => ({ ...old, showContent: true }));
-
-          // After the component is shown, restore scroll position on the container
-          if (restoreScrollPosition > 0) {
-            const tableContainer =
-              containerRef.current?.closest(".TableContainer");
-            if (tableContainer) {
-              // We don't set this through state to avoid re-renders
-              // Just update the actual scroll position
-              tableContainer.scrollLeft = restoreScrollPosition;
-              setScrollLeft(restoreScrollPosition);
-            }
-          }
-        }, 300);
-      } else {
-        setState((old) => ({ ...old, showContent: false }));
-        // Don't reset the scroll position value in the ref when closing
-        // Just reset the state to avoid re-renders
-        setScrollLeft(0);
-      }
+    if (!headerExpanded) {
+      setState((old) => ({ ...old, showContent: false }));
+      setScrollLeft(0);
+      return;
     }
-  }, [columnRefs, headerExpanded]);
+
+    let rafId: number | null = null;
+    const timerId = window.setTimeout(() => {
+      rafId = requestAnimationFrame(() => {
+        const tableContainer = getScrollContainer(containerRef.current);
+        if (tableContainer) {
+          setScrollLeft(tableContainer.scrollLeft);
+        }
+        setState((old) => ({ ...old, showContent: true }));
+      });
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timerId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [headerExpanded]);
 
   const shouldRedraw = useCallback(() => {
     if (

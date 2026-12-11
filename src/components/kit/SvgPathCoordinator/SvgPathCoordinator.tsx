@@ -38,6 +38,8 @@ const SvgPathCoordinator = forwardRef<SVGSVGElement, SvgPathCoordinatorProps>(
     // Create a local ref to work with
     const localRef = useRef<SVGSVGElement>(null);
     const ref = (forwardedRef as RefObject<SVGSVGElement>) || localRef;
+    const getScrollContainer = (el: HTMLElement | SVGSVGElement | null) =>
+      (document.getElementById("main-table-container") as HTMLElement | null);
 
     const { processedPaths, draw } = useSvgCoordinator({
       svgRef: ref,
@@ -63,31 +65,38 @@ const SvgPathCoordinator = forwardRef<SVGSVGElement, SvgPathCoordinatorProps>(
       null,
     );
 
-    // Update scroll position whenever visible
+    // Listen to horizontal scroll on the table container: containerScrollLeft and SVG paths stay synced
     useEffect(() => {
+      const tableContainer = getScrollContainer(ref?.current || null);
+      if (!tableContainer) return;
+
+      let rafId: number | null = null;
       const updateScrollPosition = () => {
-        if (ref && ref.current) {
-          const tableContainer = ref.current.closest(".TableContainer");
-          if (tableContainer) {
-            setContainerScrollLeft(tableContainer.scrollLeft);
-          }
-        }
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          setContainerScrollLeft(tableContainer.scrollLeft);
+          draw();
+        });
       };
 
-      // Initial update
-      updateScrollPosition();
+      setContainerScrollLeft(tableContainer.scrollLeft);
+      tableContainer.addEventListener("scroll", updateScrollPosition, { passive: true });
 
-      // Set up listener for scroll events
-      if (ref && ref.current) {
-        const tableContainer = ref.current.closest(".TableContainer");
-        if (tableContainer) {
-          tableContainer.addEventListener("scroll", updateScrollPosition);
-          return () => {
-            tableContainer.removeEventListener("scroll", updateScrollPosition);
-          };
-        }
-      }
-    }, [ref]);
+      return () => {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        tableContainer.removeEventListener("scroll", updateScrollPosition);
+      };
+    }, [ref, draw]);
+
+    // Redraw paths on next frame when paths or scroll change
+    useEffect(() => {
+      if (!paths || Object.keys(paths).length === 0) return;
+      const rafId = requestAnimationFrame(() => {
+        draw();
+      });
+      return () => cancelAnimationFrame(rafId);
+    }, [paths, containerScrollLeft, draw]);
 
     // Always force a redraw when the component mounts
     useEffect(() => {
