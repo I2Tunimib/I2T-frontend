@@ -88,6 +88,7 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(
       <Stack gap={noGap ? 0 : "10px"}>
         <InputDescription description={description} infoText={infoText} />
         <FormControl
+          size={noGap ? "small" : undefined}
           error={error}
           fullWidth
           title={selectedLabel}
@@ -95,7 +96,6 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(
         >
           <InputLabel
             sx={{
-              ...(noGap ? { top: "-6px" } : {}),
               pointerEvents: "none",
             }}
           >

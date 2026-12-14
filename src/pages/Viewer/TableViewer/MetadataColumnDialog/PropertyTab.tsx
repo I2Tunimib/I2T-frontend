@@ -653,14 +653,13 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
   };
 
   return (
-    <Stack flex="1 1 0" minHeight={0} sx={{ overflow: "hidden" }}>
+    <Stack sx={{ flex: "1 0 auto" }}>
       {
         /*data.length > 0 && */ API.ENDPOINTS.SAVE && !isViewOnly && (
           <Stack
             position="relative"
             direction="column"
             alignItems="flex-start"
-            flexWrap="wrap"
             padding="0px 16px"
             gap={1}
             sx={{ flexShrink: 0 }}
@@ -679,7 +678,7 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
                 Browse external property lists filtered by the current column schema to manually add a specific property.
               </Typography>
             )}
-            <Stack direction="row" gap={1} alignItems="center" marginTop="8px">
+            <Stack direction="row" gap={1} alignItems="center" marginTop="8px" flexWrap="wrap">
               <Tooltip
                 open={showTooltip}
                 title="Add property"
@@ -782,16 +781,18 @@ const PropertyTab: FC<PropertyTabProps> = ({ addEdit, setCurrentRole, currentKin
         )
       }
       {!isLiteral && (
-        <DeferredTable
-          flexGrow={1}
-          stickyHeaderTop="0px"
-          columns={columns}
-          data={data}
-          loading={loading}
-          onSelectedRowChange={handleSelectedRowChange}
-          onSelectedRowDeleteRequest={handleSelectedRowDelete}
-          showRadio={!!API.ENDPOINTS.SAVE && !isViewOnly}
-        />
+        <Box sx={{ flex: "1 0 auto", minHeight: "320px", display: "flex", flexDirection: "column" }}>
+          <DeferredTable
+            flexGrow={1}
+            stickyHeaderTop="0px"
+            columns={columns}
+            data={data}
+            loading={loading}
+            onSelectedRowChange={handleSelectedRowChange}
+            onSelectedRowDeleteRequest={handleSelectedRowDelete}
+            showRadio={!!API.ENDPOINTS.SAVE && !isViewOnly}
+          />
+        </Box>
       )}
     </Stack>
   );

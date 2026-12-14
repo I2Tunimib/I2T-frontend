@@ -72,6 +72,11 @@ import NerAnnotationsTab from "./NerAnnotationsTab";
 
 const DeferredTable = deferMounting(CustomTable);
 
+type ReduxEditObject = {
+  type: string;
+  payload: any;
+};
+
 const makeData = (
   rawData: ReturnType<typeof selectCellMetadataTableFormat>,
 ) => {
@@ -169,17 +174,19 @@ interface FormState {
 }
 
 const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
+  const [editsState, setEditsState] = useState<ReduxEditObject[]>([]);
   const [toUpdate, setToUpdate] = useState<boolean>(false);
   const [showConfirmPropagate, setShowConfirmPropagate] =
     useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<number>(0);
+  const cell = useAppSelector(selectCurrentCell);
   const {
     setState,
     memoizedState: { columns, data },
   } = usePrepareTable({
     selector: selectCellMetadataTableFormat,
     makeData,
-    dependencies: [toUpdate],
+    dependencies: [toUpdate, cell?.id, cell?.metadata],
   });
   const [currentService, setCurrentService] = useState<string>();
   const [isManualMatch, setIsManualMatch] = useState(false);
@@ -203,7 +210,6 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
   const { API } = useAppSelector(selectAppConfig);
   const { loading } = useAppSelector(selectReconcileRequestStatus);
   const reconciliators = useAppSelector(selectReconciliatorsAsArray);
-  const cell = useAppSelector(selectCurrentCell);
   const isViewOnly = useAppSelector(selectIsViewOnly);
   const settings = useAppSelector(selectSettings);
   const dispatch = useAppDispatch();
@@ -214,6 +220,58 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
   const {
     lowerBound: { isScoreLowerBoundEnabled, scoreLowerBound },
   } = settings;
+
+  /**
+   * Function used to remove the last edit of a specific type from the editsState array,
+   * used in cases like updating the column type, where only the last
+   * edit is kept to the same information
+   * @param type : the string used to identify the type of the edit
+   * @returns the new array of edits without the last edit of the specified type
+   */
+  const removeLastEditOfType = (type: string) => {
+    // Find the index of the last occurrence of the element with the specified type
+    const lastIndex = editsState.map((edit) => edit.type).lastIndexOf(type);
+
+    // If the type is not found, return the original array
+    if (lastIndex === -1) {
+      return editsState;
+    }
+
+    // Create a new array that excludes the element at the found index
+    return editsState.filter((_, index) => index !== lastIndex);
+  };
+
+  /**
+   * Adds an edit to the editsState array and optionally increments the undo steps.
+   * If removeLast is true, it removes the last edit of the
+   * specified type before adding the new edit.
+   * @param {ReduxEditObject} editFunction - The edit object to be added.
+   * @param {boolean} [undoable=false] - If true, increments the undo steps.
+   * @param {boolean} [removeLast=false] - If true, removes the last edit of the specified type before adding the new edit.
+   */
+  const handleAddEdit = (
+    editFunction: ReduxEditObject,
+    undoable: boolean = false,
+    removeLast: boolean = false
+  ) => {
+    //increment the number of undo steps if undoable
+    //remove last edit of the same type if needed and set the new state else add the new edit
+    if (removeLast) {
+      const filteredEdits = removeLastEditOfType(editFunction.type);
+      setEditsState([...filteredEdits, editFunction]);
+    } else setEditsState([...editsState, editFunction]);
+  };
+
+  const handleApplyEdits = () => {
+    try {
+      editsState.forEach((edit) => {
+        dispatch(edit);
+      });
+      setEditsState([]);
+    } catch (error) {
+      console.error("Error during edits apply", error);
+    }
+  };
 
   useEffect(() => {
     if (!cell) return;
@@ -258,6 +316,13 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
     }
   }, [cell]);
 
+  useEffect(() => {
+    setEditsState([]);
+    setMetasToDelete([]);
+    setSelectedMetadata(null);
+    setShowPropagate(false);
+  }, [cell?.id, open]);
+
   const handleClose = () => {
     setShowAdd(false);
     setShowTooltip(false);
@@ -271,6 +336,9 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
 
   const handleCancel = () => {
     // set to inital state if canceled
+    setEditsState([]);
+    setMetasToDelete([]);
+    setSelectedMetadata(null);
     handleClose();
   };
 
@@ -281,100 +349,8 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
       cell && selectedMetadata,
       selectedMetadata,
     );
-
-    // Safety check for empty metadata
-    if (!cell || !cell.metadata || cell.metadata.length === 0) {
-      console.warn("Cannot confirm: cell metadata is empty");
-      handleClose();
-      return;
-    }
-
-    // Check if the selection has changed from the initial state
-    const hasSelectionChanged = () => {
-      if (!cell || !selectedMetadata) {
-        console.log("case 0");
-        return false;
-      }
-
-      // If there was initially no match, check if we've selected something
-      if (initialMatching.length === 0) {
-        console.log("case 1");
-        return selectedMetadata.match === "true";
-      }
-
-      // If there was a match initially:
-      if (initialMatching.length > 0) {
-        // Case 1: We're now matching something different than what was initially matched
-        if (
-          selectedMetadata.match === "true" &&
-          !initialMatching.includes(selectedMetadata.id)
-        ) {
-          console.log("case 2");
-          return true;
-        }
-
-        // Case 2: We're now NOT matching something that WAS initially matched
-        if (
-          selectedMetadata.match === "false" &&
-          initialMatching.includes(selectedMetadata.id)
-        ) {
-          console.log("case 3");
-          return true;
-        }
-      }
-      console.log("no change in selection");
-      return false;
-    };
-
-    let previousMatch = null;
-    if (cell && selectedMetadata) {
-      previousMatch = cell.metadata.find((meta) => meta.match);
-      console.log("previous match", previousMatch, selectedMetadata);
-
-      // Only proceed with changes and show propagate if selection changed
-      if (hasSelectionChanged()) {
-        // Always show the propagate button for any change
-        setShowPropagate(true);
-
-        if (!previousMatch || previousMatch.id !== selectedMetadata.id) {
-          // The reducer clears the previous match, so this also covers switching candidates
-          if (selectedMetadata.match === "true") {
-            dispatch(
-              updateCellMetadata({
-                metadataId: selectedMetadata.id,
-                cellId: cell.id,
-              }),
-            );
-          } else if (selectedMetadata.match === "false") {
-            // For when we're deselecting a newly selected item
-            dispatch(
-              updateCellMetadata({
-                metadataId: selectedMetadata.id,
-                cellId: cell.id,
-                match: false,
-              }),
-            );
-          }
-        } else {
-          console.log("previous match", previousMatch);
-          if (previousMatch.id === selectedMetadata.id) {
-            // remove match
-            dispatch(
-              updateCellMetadata({
-                metadataId: selectedMetadata.id,
-                cellId: cell.id,
-                match: selectedMetadata.match === "true",
-              }),
-            );
-          }
-        }
-      }
-
-      // Always close the dialog
-      handleClose();
-    } else {
-      handleClose();
-    }
+    handleApplyEdits();
+    handleClose();
   };
 
   const handleDeleteRow = (original: any) => {
@@ -405,12 +381,17 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
       }
     }
 
-    dispatch(
+    handleAddEdit(
       deleteCellMetadata({
         cellId: cell.id,
         metadataId: metadataIdToDelete,
       }),
     );
+
+    setState((prevState) => ({
+      ...prevState,
+      data: prevState.data.filter((item: any) => item.id !== original.id),
+    }));
   };
 
   const handleSelectedRowDelete = useCallback((row: any) => {
@@ -514,6 +495,14 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
               );
               setShowPropagate(selectionChanged);
 
+              handleAddEdit(
+                updateCellMetadata({
+                  metadataId: row.id,
+                  cellId: cell.id,
+                  match,
+                }),
+              );
+
               return {
                 ...item,
                 match,
@@ -534,7 +523,7 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
         });
       }
     },
-    [initialMatching],
+    [cell, handleAddEdit, initialMatching, setState],
   );
 
   const onSubmitNewMetadata = async (formState: FormState) => {
@@ -568,7 +557,7 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
               osmId: String(osmData.osmId),
               osmType: osmData.osmType,
             };
-            finalUri = createOSMURI(reconciliator.uri, extraOsmData);
+            finalUri = createOSMURI(reconciliator?.uri, extraOsmData);
           }
         }
       } catch (err) {
@@ -607,13 +596,35 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
       ...extraOsmData,
     };
 
-    dispatch(
+    handleAddEdit(
       addCellMetadata({
         cellId: cell.id,
         prefix: getCellContext(cell) || cleanPrefix,
         value: newMetadata,
       }),
     );
+
+    setState((prevState) => {
+      const updatedExisting = formState.match === "true"
+        ? prevState.data.map((row: any) => ({
+          ...row,
+          match: false,
+          selected: false,
+        }))
+        : prevState.data;
+
+      return {
+        ...prevState,
+        data: [
+          {
+            ...newMetadata,
+            match: formState.match === "true",
+            selected: formState.match === "true",
+          },
+          ...updatedExisting,
+        ],
+      };
+    });
 
     setSelectedMetadata(newMetadata);
     if (formState.match === "true") {
@@ -689,6 +700,7 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
   };
   const handlePropagate = () => {
     try {
+      handleApplyEdits();
       if (cell && selectedMetadata) {
         dispatch(
           propagateCellMetadata({
@@ -706,8 +718,11 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
           }),
         );
       }
+      setMetasToDelete([]);
       handleClose();
-    } catch (error) {}
+    } catch (error) {
+      console.error("Error during propagate:", error);
+    }
   };
 
   // Add a handler for row checking
@@ -805,8 +820,22 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
       }}
     >
       <Stack height="100%" minHeight={0} sx={{ overflow: "hidden" }}>
-        <Stack direction="row" gap="8px" alignItems="center" padding="16px">
-          <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+        <Stack
+          direction="row"
+          gap="8px"
+          alignItems="center"
+          padding="16px"
+          flexWrap="wrap"
+          justifyContent="space-between"
+        >
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap={1}
+            flexWrap="wrap"
+            flex="1 1 260px"
+            minWidth={0}
+          >
             {cell.annotationMeta && cell.annotationMeta.annotated && (
               <StatusBadge status={getBadgeStatus(cell)} />
             )}
@@ -841,14 +870,25 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
                 </>
               );
             })()}
-            <Typography color="textSecondary">(Cell label)</Typography>
+            <Typography color="textSecondary" sx={{ whiteSpace: "nowrap" }}>
+              (Cell label) in column {" "}
+              <Typography component="span" color="primary">
+                {cell.id.split("$")[1]}
+              </Typography>
+            </Typography>
           </Stack>
-          <Stack direction="row" marginLeft="auto" gap="10px">
-            <Button onClick={handleClose}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            flexWrap="wrap"
+            gap="10px"
+            sx={{ flexShrink: 0, ml: { xs: 0, md: "auto" } }}
+          >
+            <Button onClick={handleCancel} sx={{ whiteSpace: "nowrap" }}>
               {API.ENDPOINTS.SAVE && !isViewOnly ? "Cancel" : "Close"}
             </Button>
             {API.ENDPOINTS.SAVE && !isViewOnly && (
-              <Button onClick={handleConfirm} variant="outlined">
+              <Button onClick={handleConfirm} variant="outlined" sx={{ whiteSpace: "nowrap" }}>
                 Confirm and Close
               </Button>
             )}
@@ -895,126 +935,146 @@ const MetadataDialog: FC<MetadataDialogProps> = ({ open }) => {
           </Stack>
         </Stack>
         <Divider orientation="horizontal" flexItem />
-        {hasNerAnnotations && (
-          <Tabs
-            value={activeTab}
-            onChange={(_, v) => setActiveTab(v)}
-            sx={{ px: 2, borderBottom: 1, borderColor: "divider" }}
-          >
-            <Tab label="Entity Matching" />
-            <Tab label="Text Annotations" />
-          </Tabs>
-        )}
-        {activeTab === 1 && hasNerAnnotations ? (
-          <NerAnnotationsTab
-            label={cell.label}
-            annotations={cell.annotations!}
-          />
-        ) : (
-          <>
-            <Box padding="16px">
-              {cell.reconciler || isManualMatch ? (
-                <Typography color="text.secondary">
-                  Reconciliation service:{" "}
-                  <Typography
-                    component="span"
-                    color="primary"
-                    sx={{ fontWeight: 500 }}
-                  >
-                    {isManualMatch
-                      ? "manual"
-                      : cell.reconciler
-                        ? `${
-                            reconciliators.find(
-                              (rec) => rec.id === cell.reconciler,
-                            ).name
-                          }`
-                        : ""}
+        <Box
+          sx={{
+            flex: "1 1 0",
+            minHeight: 0,
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          {hasNerAnnotations && (
+            <Tabs
+              value={activeTab}
+              onChange={(_, v) => setActiveTab(v)}
+              sx={{ px: 2, borderBottom: 1, borderColor: "divider" }}
+            >
+              <Tab label="Entity Matching" />
+              <Tab label="Text Annotations" />
+            </Tabs>
+          )}
+          {activeTab === 1 && hasNerAnnotations ? (
+            <NerAnnotationsTab
+              label={cell.label}
+              annotations={cell.annotations!}
+            />
+          ) : (
+            <>
+              <Box padding="16px" sx={{ flexShrink: 0 }}>
+                {cell.reconciler || isManualMatch ? (
+                  <Typography color="text.secondary">
+                    Reconciliation service:{" "}
+                    <Typography
+                      component="span"
+                      color="primary"
+                      sx={{ fontWeight: 500 }}
+                    >
+                      {isManualMatch
+                        ? "manual"
+                        : cell.reconciler
+                          ? `${
+                              reconciliators.find(
+                                (rec) => rec.id === cell.reconciler,
+                              ).name
+                            }`
+                          : ""}
+                    </Typography>
                   </Typography>
-                </Typography>
-              ) : (
-                <Typography color="text.secondary">
-                  This cell has not been reconciled yet
-                </Typography>
-              )}
-            </Box>
-            {API.ENDPOINTS.SAVE && !isViewOnly && (
-              <Stack
-                position="relative"
-                direction="column"
-                alignItems="flex-start"
-                padding="0px 16px"
-                gap={1}
-              >
-                <Stack direction="row" gap={1} alignItems="center">
-                  <Tooltip
-                    open={showTooltip}
-                    title="Add metadata"
-                    placement="right"
-                  >
-                    <Button
-                      variant="outlined"
-                      color="primary"
-                      onMouseLeave={handleTooltipClose}
-                      onMouseEnter={handleTooltipOpen}
-                      onClick={handleShowAdd}
-                      sx={{
-                        textTransform: "none",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                      }}
+                ) : (
+                  <Typography color="text.secondary">
+                    This cell has not been reconciled yet
+                  </Typography>
+                )}
+              </Box>
+              {API.ENDPOINTS.SAVE && !isViewOnly && (
+                <Stack
+                  position="relative"
+                  direction="column"
+                  alignItems="flex-start"
+                  padding="0px 16px"
+                  gap={1}
+                  sx={{ flexShrink: 0 }}
+                >
+                  <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
+                    <Tooltip
+                      open={showTooltip}
+                      title="Add metadata"
+                      placement="right"
                     >
-                      Add metadata
-                      <AddRoundedIcon
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        onMouseLeave={handleTooltipClose}
+                        onMouseEnter={handleTooltipOpen}
+                        onClick={handleShowAdd}
                         sx={{
-                          transition: "transform 150ms ease-out",
-                          transform: showAdd ? "rotate(45deg)" : "rotate(0)",
+                          textTransform: "none",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
                         }}
+                      >
+                        Add metadata
+                        <AddRoundedIcon
+                          sx={{
+                            transition: "transform 150ms ease-out",
+                            transform: showAdd ? "rotate(45deg)" : "rotate(0)",
+                          }}
+                        />
+                      </Button>
+                    </Tooltip>
+                    {showAdd && activeSearchService && (
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        onClick={handleSearchInService}
+                        sx={{ textTransform: "none" }}
+                      >
+                        Search "{cell?.label}" in{" "}
+                        {KG_INFO[activeSearchService.prefix].groupName}
+                      </Button>
+                    )}
+                  </Stack>
+                  {showAdd && (
+                    <Box sx={{ width: "100%", paddingTop: "8px" }}>
+                      <AddMetadataForm
+                        onPrefixChange={setFormSelectedPrefix}
+                        currentService={
+                          cell?.reconciler === "inTableLinker"
+                            ? getPrefixFromCellMetadata()
+                            : servicesById[cell?.reconciler]?.prefix
+                        }
+                        onSubmit={onSubmitNewMetadata}
+                        context="metadataDialog"
                       />
-                    </Button>
-                  </Tooltip>
-                  {showAdd && activeSearchService && (
-                    <Button
-                      variant="outlined"
-                      color="primary"
-                      onClick={handleSearchInService}
-                      sx={{ textTransform: "none" }}
-                    >
-                      Search "{cell?.label}" in{" "}
-                      {KG_INFO[activeSearchService.prefix].groupName}
-                    </Button>
+                    </Box>
                   )}
                 </Stack>
-                {showAdd && (
-                  <Box sx={{ width: "100%", paddingTop: "8px" }}>
-                    <AddMetadataForm
-                      onPrefixChange={setFormSelectedPrefix}
-                      currentService={
-                        cell?.reconciler === "inTableLinker"
-                          ? getPrefixFromCellMetadata()
-                          : servicesById[cell?.reconciler]?.prefix
-                      }
-                      onSubmit={onSubmitNewMetadata}
-                      context="metadataDialog"
-                    />
-                  </Box>
-                )}
-              </Stack>
-            )}
-            <DeferredTable
-              flexGrow={1}
-              columns={columns}
-              data={data}
-              loading={loading}
-              onDeleteRow={handleDeleteRow}
-              onSelectedRowChange={handleSelectedRowChange}
-              onSelectedRowDeleteRequest={handleSelectedRowDelete}
-              showRadio={!!API.ENDPOINTS.SAVE && !isViewOnly}
-              onRowCheck={handleRowCheck}
-            />
-          </>
-        )}
+              )}
+              <Box
+                sx={{
+                  flex: "1 0 auto",
+                  minHeight: "320px",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+              >
+                <DeferredTable
+                  flexGrow={1}
+                  columns={columns}
+                  data={data}
+                  loading={loading}
+                  onDeleteRow={handleDeleteRow}
+                  onSelectedRowChange={handleSelectedRowChange}
+                  onSelectedRowDeleteRequest={handleSelectedRowDelete}
+                  showRadio={!!API.ENDPOINTS.SAVE && !isViewOnly}
+                  onRowCheck={handleRowCheck}
+                />
+              </Box>
+            </>
+          )}
+        </Box>
       </Stack>
     </Dialog>
   ) : null;

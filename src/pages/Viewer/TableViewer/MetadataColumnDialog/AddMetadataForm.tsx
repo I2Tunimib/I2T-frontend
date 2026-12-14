@@ -124,12 +124,15 @@ const AddMetadataForm: FC<AddMetadataFormProps> = ({
     <Stack
       component="form"
       direction="row"
+      flexWrap="wrap"
+      alignItems="center"
       gap={1}
+      sx={{ mb: 2 }}
       onSubmit={handleSubmit(onSubmit)}
     >
       {context === "propertyTab" && watchedPrefix !== "custom" && (
         <FormControl
-          sx={{ minWidth: 150, flex: "1 1 200px" }}
+          sx={{ minWidth: 95, flex: "1 1 110px" }}
           fullWidth
           size="small"
         >
@@ -179,7 +182,7 @@ const AddMetadataForm: FC<AddMetadataFormProps> = ({
         placement="top"
       >
         <FormControl
-          sx={{ minWidth: 150, flex: "1 1 200px" }}
+          sx={{ minWidth: 110, flex: "1 1 140px" }}
           fullWidth
           size="small"
         >
@@ -195,7 +198,7 @@ const AddMetadataForm: FC<AddMetadataFormProps> = ({
                 context={context}
                 noGap={true}
                 sx={{
-                  minWidth: 100,
+                  minWidth: 120,
                   flex: context === "typeTab" ? "1 1 20px" : "1 1 50px",
                 }}
                 {...field}
@@ -235,7 +238,7 @@ const AddMetadataForm: FC<AddMetadataFormProps> = ({
         <>
           <TextField
             sx={{
-              minWidth: 300,
+              minWidth: 120,
               flex: context === "typeTab" ? "1 1 150px" : "1 1 300px",
             }}
             size="small"
@@ -275,7 +278,7 @@ const AddMetadataForm: FC<AddMetadataFormProps> = ({
           </Tooltip>
           {context === "propertyTab" && (
             <FormControl
-              sx={{ minWidth: 150, flex: "1 1 200px" }}
+              sx={{ minWidth: 95, flex: "1 1 110px" }}
               fullWidth
               size="small"
             >
@@ -321,14 +324,14 @@ const AddMetadataForm: FC<AddMetadataFormProps> = ({
                 placement="top"
               >
                 <TextField
-                  sx={{ minWidth: 60, flex: "1 1 50px" }}
+                  sx={{ minWidth: 70, flex: "1 1 60px" }}
                   size="small"
                   label="Score"
                   variant="outlined"
                   {...register("score")}
                 />
               </Tooltip>
-              <FormControl size="small" sx={{ minWidth: 90, flex: "1 1 50px" }}>
+              <FormControl size="small" sx={{ minWidth: 70, flex: "1 1 60px" }}>
                 <InputLabel>Match</InputLabel>
                 <Controller
                   name="match"

@@ -53,19 +53,20 @@ const TabPanel: FC<TabPanelProps> = (props) => {
   const { children, value, index, ...other } = props;
 
   return value === index ? (
-    <Stack
-      flex="1 1 0"
-      minHeight={0}
+    <Box
       role="tabpanel"
       hidden={value !== index}
       id={`simple-tabpanel-${index}`}
       aria-labelledby={`simple-tab-${index}`}
+      sx={{
+        flex: "1 0 auto",
+        display: "flex",
+        flexDirection: "column",
+      }}
       {...other}
     >
-      <Stack flex="1 1 0" minHeight={0} sx={{ overflow: "hidden" }}>
-        {children}
-      </Stack>
-    </Stack>
+      {children}
+    </Box>
   ) : null;
 };
 
@@ -278,89 +279,130 @@ const Content = () => {
 
   return (
     <Stack height="100%" minHeight={0} sx={{ overflow: "hidden" }}>
-      <Stack direction="row" alignItems="center" marginTop="16px" gap="8px" sx={{ flexShrink: 0 }}>
-        <Stack flexWrap="wrap">
-          <InputLabel style={{ marginLeft: 16 }} id="column-label">
-            <Typography variant="h5">
-              {currentColId}
-            </Typography>
-          </InputLabel>
-        </Stack>
-        <InputLabel style={{ marginLeft: 16 }} id="kind-select-label">
-          Kind:
-        </InputLabel>
-        <Select
-          labelId="kind-select-label"
-          value={currentKind ?? "none"}
-          onChange={handleKindChange}
-          variant="outlined"
-          size="small"
+      <Stack
+        direction="row"
+        alignItems="center"
+        flexWrap="wrap"
+        padding="16px 16px 8px"
+        gap="8px"
+        sx={{ flexShrink: 0 }}
+        justifyContent="space-between"
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          flexWrap="wrap"
+          gap="10px"
         >
-          <MenuItem value="entity">Named Entity</MenuItem>
-          <MenuItem value="literal">Literal</MenuItem>
-          <MenuItem value="none">Undefined</MenuItem>
-        </Select>
-        <InputLabel style={{ marginLeft: 8 }} id="datatype-select-label">
-          {(currentKind === "literal" || currentKind === "none") ? "Datatype:" : "Semantic Class:"}
-        </InputLabel>
-        <Tooltip
-          title={currentKind === "none" ? "Please first define column kind" : ""}
-          arrow
-        >
-          <span>
+          <Box sx={{ width: { xs: "100%", md: "auto" }, mr: { md: 1 } }}>
+            <InputLabel id="column-label">
+              <Typography variant="h5">
+                {currentColId}
+              </Typography>
+            </InputLabel>
+          </Box>
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap="8px"
+          >
+            <InputLabel id="kind-select-label">
+              Kind:
+            </InputLabel>
             <Select
-              labelId="datatype-select-label"
-              value={currentDatatype}
-              onChange={handleDatatypeChange}
+              labelId="kind-select-label"
+              value={currentKind ?? "none"}
+              onChange={handleKindChange}
               variant="outlined"
               size="small"
-              disabled={currentKind === "none"}
-              displayEmpty
-              renderValue={(selected) => {
-                if (selected === "none" || !selected) return "Undefined";
-                const labelText = (selected as string).toUpperCase();
-                if (selected === "OTHER") {
-                  return (
-                    <Tooltip title={OTHER_TOOLTIP} placement="bottom" arrow>
-                      <span style={{ display: 'block', width: '100%', minWidth: '60px' }}>
-                        {labelText}
-                      </span>
-                    </Tooltip>
-                  );
-                }
-                return labelText;
-              }}
             >
-              {(currentKind === "entity" ? entityDatatypes : literalDatatypes).map((datatypeOption) => (
-                <MenuItem key={datatypeOption} value={datatypeOption}>
-                  {datatypeOption === "OTHER" ? (
-                    <Tooltip title={OTHER_TOOLTIP} placement="right" arrow>
-                      <span style={{ width: '100%', display: 'block' }}>{datatypeOption}</span>
-                    </Tooltip>
-                  ) : (
-                    datatypeOption
-                  )}
-                </MenuItem>
-              ))}
+              <MenuItem value="entity">Named Entity</MenuItem>
+              <MenuItem value="literal">Literal</MenuItem>
+              <MenuItem value="none">Undefined</MenuItem>
             </Select>
-          </span>
-        </Tooltip>
-        <InputLabel style={{ marginLeft: 8 }} id="role-select-label">
-          Role:
-        </InputLabel>
+          </Stack>
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap="8px"
+          >
+            <InputLabel id="datatype-select-label">
+              {(currentKind === "literal" || currentKind === "none") ? "Datatype:" : "Semantic Class:"}
+            </InputLabel>
+            <Tooltip
+              title={currentKind === "none" ? "Please first define column kind" : ""}
+              arrow
+            >
+              <Box sx={{ flex: { xs: 1, md: "unset" } }}>
+                <Select
+                  labelId="datatype-select-label"
+                  value={currentDatatype}
+                  onChange={handleDatatypeChange}
+                  variant="outlined"
+                  size="small"
+                  disabled={currentKind === "none"}
+                  displayEmpty
+                  renderValue={(selected) => {
+                    if (selected === "none" || !selected) return "Undefined";
+                    const labelText = (selected as string).toUpperCase();
+                        if (selected === "OTHER") {
+                      return (
+                        <Tooltip title={OTHER_TOOLTIP} placement="bottom" arrow>
+                          <span style={{ display: 'block', width: '100%', minWidth: '60px' }}>
+                            {labelText}
+                          </span>
+                        </Tooltip>
+                      );
+                    }
+                    return labelText;
+                  }}
+                >
+                  {(currentKind === "entity" ? entityDatatypes : literalDatatypes).map((datatypeOption) => (
+                    <MenuItem key={datatypeOption} value={datatypeOption}>
+                      {datatypeOption === "OTHER" ? (
+                        <Tooltip title={OTHER_TOOLTIP} placement="right" arrow>
+                          <span style={{ width: '100%', display: 'block' }}>{datatypeOption}</span>
+                        </Tooltip>
+                      ) : (
+                        datatypeOption
+                      )}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Box>
+            </Tooltip>
+          </Stack>
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap="8px"
+          >
+            <InputLabel id="role-select-label">
+              Role:
+            </InputLabel>
 
-        <Select
-          labelId="role-select-label"
-          value={currentRole ?? "none"}
-          onChange={handleRoleChange}
-          variant="outlined"
-          size="small"
+            <Select
+              labelId="role-select-label"
+              value={currentRole ?? "none"}
+              onChange={handleRoleChange}
+              variant="outlined"
+              size="small"
+            >
+              <MenuItem value="subject">Subject</MenuItem>
+              <MenuItem value="none">Undefined</MenuItem>
+            </Select>
+          </Stack>
+        </Stack>
+
+        <Stack
+          direction="row"
+          alignItems="center"
+          flexWrap="wrap"
+          gap="10px"
+          sx={{
+            width: { xs: "100%", md: "auto" },
+          }}
         >
-          <MenuItem value="subject">Subject</MenuItem>
-          <MenuItem value="none">Undefined</MenuItem>
-        </Select>
-
-        <Stack direction="row" marginLeft="auto" marginRight="15px" gap="10px">
           <Button onClick={handleCancel} variant="outlined">
             {API.ENDPOINTS.SAVE && !isViewOnly ? "Cancel" : "Close"}
           </Button>
@@ -406,9 +448,6 @@ const Content = () => {
       </Stack>
       <Tabs
         sx={{
-          position: "sticky",
-          top: 0,
-          zIndex: 10,
           backgroundColor: "#FFF",
           flexShrink: 0,
         }}
@@ -418,8 +457,16 @@ const Content = () => {
         <Tab label="Column types" {...a11yProps(0)} />
         <Tab label="Column properties" {...a11yProps(1)} />
       </Tabs>
-      <Stack flex="1 1 0" minHeight={0} sx={{ overflow: "hidden" }}>
-        <Stack position="sticky" top={0} zIndex={10} bgcolor="#FFF">
+      <Box
+        sx={{
+          flex: "1 1 0",
+          minHeight: 0,
+          overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <Stack bgcolor="#FFF" sx={{ flexShrink: 0 }}>
           <Stack paddingLeft="16px" paddingTop="16px" paddingBottom="8px">
             {metadata?.column?.status !== "empty" ? (
               <Typography color="text.secondary">
@@ -493,7 +540,7 @@ const Content = () => {
             currentDatatype={currentDatatype}
           />
         </TabPanel>
-      </Stack>
+      </Box>
     </Stack>
   );
 };

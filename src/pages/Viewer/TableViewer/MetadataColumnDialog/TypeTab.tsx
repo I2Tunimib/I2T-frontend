@@ -556,12 +556,7 @@ const TypeTab: FC<TypeTabProps> = ({ addEdit, currentKind, currentDatatype }) =>
   };
 
   return types ? (
-    <Stack
-      flex="1 1 0"
-      minHeight={0}
-      bgcolor="#FFF"
-      sx={{ overflow: "hidden" }}
-    >
+    <Stack bgcolor="#FFF" sx={{ flex: "1 0 auto" }}>
       <Stack direction="column" paddingLeft="16px" paddingBottom="10px" sx={{ flexShrink: 0 }}>
         <Typography color="textSecondary">
           In the following list is shown the frequency of the types which are
@@ -757,20 +752,22 @@ const TypeTab: FC<TypeTabProps> = ({ addEdit, currentKind, currentDatatype }) =>
         value={selected ? selected.id : ""}
         onChange={handleChange}
       /> */}
-      <DeferredTable
-        flexGrow={1}
-        stickyHeaderTop="0px"
-        columns={columns}
-        data={data}
-        disableDelete={true}
-        loading={false}
-        onSelectedRowChange={handleRowTypeCheck}
-        onSelectedRowDeleteRequest={() => {}}
-        showCheckbox={true}
-        onRowCheck={handleRowTypeCheck}
-        checkedRows={selected.map((item) => item.id)}
-        showRadio={!!API.ENDPOINTS.SAVE && !isViewOnly}
-      />
+      <Box sx={{ flex: "1 0 auto", minHeight: "320px", display: "flex", flexDirection: "column" }}>
+        <DeferredTable
+          flexGrow={1}
+          stickyHeaderTop="0px"
+          columns={columns}
+          data={data}
+          disableDelete={true}
+          loading={false}
+          onSelectedRowChange={handleRowTypeCheck}
+          onSelectedRowDeleteRequest={() => {}}
+          showCheckbox={true}
+          onRowCheck={handleRowTypeCheck}
+          checkedRows={selected.map((item) => item.id)}
+          showRadio={!!API.ENDPOINTS.SAVE && !isViewOnly}
+        />
+      </Box>
     </Stack>
   ) : null;
 };
