@@ -1,12 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, login, openDataset } from "../utils/setup.utils";
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, urlLocal, admin } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_fullTableAnnotation.json`;
 
 test.beforeEach(async ({ page }) => {
-  const urlLocal = '/';
-  const username = 'test';
-  const password = 'test';
-  await login(page, urlLocal, username, password);
+  test.setTimeout(120000);
+  test.skip(!baseDirectory || !admin.username || !admin.password, 'Please configure TEST_BASE_DIRECTORY, TEST_USERNAME and TEST_PASSWORD in .env');
+  await login(page, urlLocal, admin.username, admin.password);
 });
 
 test('Create dataset & Upload table', async ({ page }) => {
@@ -34,19 +37,17 @@ test('Create dataset & Upload table', async ({ page }) => {
   const fileChooserPromise = page.waitForEvent('filechooser');
   await ui.fileBtn.click();
   const fileChooser = await fileChooserPromise;
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
   await fileChooser.setFiles(filePath);
   await expect(ui.confirmBtn).toBeVisible();
   await ui.confirmBtn.click();
 
   //Open table
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
-  console.log('Table uploaded and verified.');
+  console.log('Table uploaded successfully.');
 });
 
 test('Create dataset with same name (Auto-rename check)', async ({ page }) => {
@@ -69,7 +70,7 @@ test('Create dataset with same name (Auto-rename check)', async ({ page }) => {
 
   //Auto-rename dataset
   await expect(page.getByText(expectedRename)).toBeVisible();
-  console.log(`Success: Dataset ${baseName} was correctly renamed to ${expectedRename}`);
+  console.log('Dataset automatically renamed successfully.');
 });
 
 test('Upload table with same name (Auto-rename check)', async ({ page }) => {
@@ -77,9 +78,6 @@ test('Upload table with same name (Auto-rename check)', async ({ page }) => {
   const datasetName = 'DatasetTest';
   const baseName = 'table_sample';
   const expectedRename = 'table_sample_1';
-  // Please provide your local base directory path below
-  const baseDirectory = '/Users/cyreneabjelina/Library/CloudStorage/GoogleDrive-c.abjelina@campus.unimib.it';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
   const ui = getComponents(page);
 
   //Dataset opened
@@ -105,5 +103,5 @@ test('Upload table with same name (Auto-rename check)', async ({ page }) => {
 
   //Auto-rename table
   await expect(page.getByText(expectedRename)).toBeVisible();
-  console.log(`Success: Table ${baseName} was correctly renamed to ${expectedRename}`);
+  console.log('Table automatically renamed successfully.');
 });

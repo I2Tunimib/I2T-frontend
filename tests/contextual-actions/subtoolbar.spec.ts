@@ -1,17 +1,18 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
 
 test.beforeEach(async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
+  const { baseDirectory, datasetName } = TEST_CONFIG;
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
+  const filePath = `${baseDirectory}/table_fullTableAnnotation.json`;
   const tableName = 'table_subtoolbar';
 
   await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -23,11 +24,11 @@ test('Toggle view', async ({ page }) => {
 
   await ui.accessibleViewBtn.click();
   await expect(ui.denseViewBtn).toBeVisible();
-  console.log('Accessible view chenged.');
+  console.log('Accessible view chenged successfully.');
 
   await ui.denseViewBtn.click();
   await expect(ui.accessibleViewBtn).toBeVisible();
-  console.log('Dense view changed.');
+  console.log('Dense view changed successfully.');
 });
 
 test('Visibility', async ({ page }) => {
@@ -47,7 +48,7 @@ test('Visibility', async ({ page }) => {
   //Hide Football column
   await page.getByRole('listitem').filter({ hasText: 'Football Club' }).getByRole('checkbox').uncheck();
   await expect(columnFootball).not.toBeVisible();
-  console.log('Column "Footbal Club" hidden.');
+  console.log('Column "Footbal Club" hidden successfully.');
 
   //Hide all
   await page.getByRole('listitem').filter({ hasText: /^All$/ }).getByRole('checkbox').uncheck();
@@ -58,12 +59,12 @@ test('Visibility', async ({ page }) => {
   await expect(columnMatchDate).not.toBeVisible();
   await expect(columnMatchLocation).not.toBeVisible();
   await expect(columnMatchCountry).not.toBeVisible();
-  console.log('All columns hidden.');
+  console.log('All columns hidden successfully.');
 
   //Show all
   await page.getByRole('listitem').filter({ hasText: /^All$/ }).getByRole('checkbox').check();
   await expect(page.getByText('Total columns: 7', { exact: true })).toBeVisible();
-  console.log('All columns seen.');
+  console.log('All columns visible successfully.');
 });
 
 test('Filter Reconciliation Status', async ({ page }) => {
@@ -85,7 +86,7 @@ test('Filter Reconciliation Status', async ({ page }) => {
   await expect(pumaRow.nth(1).getByLabel('status-miss')).toBeVisible();
   await expect(nikeRow.nth(1).getByLabel('status-miss')).toBeVisible();
   await expect(ubstadtRow.getByLabel('status-miss')).toBeVisible();
-  console.log('Rows filtered.');
+  console.log('Rows filtered successfully.');
 
   //Uncheck Miss matches
   await ui.filterBtn.click();
@@ -104,7 +105,7 @@ test('Filter Reconciliation Status', async ({ page }) => {
 
   //Verify
   await expect(page.getByText('Total rows: 15', { exact: true })).toBeVisible();
-  console.log('No filters.');
+  console.log('No filters successfully.');
 });
 
 test('Seach Labels', async ({ page }) => {
@@ -121,7 +122,7 @@ test('Seach Labels', async ({ page }) => {
   await expect(pumaRow.first()).toBeVisible();
   await expect(pumaRow.nth(1)).toBeVisible();
   await expect(pumaRow.nth(2)).toBeVisible();
-  console.log('Rows filtered.');
+  console.log('Rows filtered successfully.');
 });
 
 test('Seach Metadata Name', async ({ page }) => {
@@ -138,12 +139,11 @@ test('Seach Metadata Name', async ({ page }) => {
   await searchBar.fill('Balance');
   await ui.labelCellBtn('Balance').click();
   await expect(page.getByRole('link', { name: 'New Balance' })).toBeVisible();
-  console.log('Rows filtered.');
 
   //Check in Metadata Dialog
   await page.getByRole('gridcell', { name: 'New Balance' }).getByLabel('open-metadata-dialog').click();
   await expect(page.getByRole('link', { name: 'Balance', exact: true })).toBeVisible();
-  console.log('Metadata "Balance" checked.');
+  console.log('Rows filtered successfully.');
 });
 
 test('Seach Metadata Type', async ({ page }) => {
@@ -178,7 +178,7 @@ test('Seach Metadata Type', async ({ page }) => {
   await columnFootball.click();
   await ui.metadataBtn.click();
   await expect(page.getByRole('link', { name: 'association football club' })).toBeVisible();
-  console.log('Metadata type "association football club" checked.');
+  console.log('Rows filtered successfully.');
 });
 
 test('Expand Header', async ({ page }) => {
@@ -187,7 +187,7 @@ test('Expand Header', async ({ page }) => {
 
   //Check arrows
   await expect(page.getByText('head coach')).toBeVisible();
-  console.log('Header expanded.');
+  console.log('Header expanded successfully.');
 });
 
 test('Expand Column', async ({ page }) => {
@@ -199,7 +199,7 @@ test('Expand Column', async ({ page }) => {
 
   //Check metadata
   await expect(page.getByRole('link', { name: 'wd:Q9617 (Arsenal)' })).toBeVisible();
-  console.log('Column expanded.');
+  console.log('Column expanded successfully.');
 });
 
 test('Expand Cell', async ({ page }) => {
@@ -211,7 +211,7 @@ test('Expand Cell', async ({ page }) => {
 
   //Check metadata
   await expect(page.getByRole('link', { name: 'wd:Q9617 (Arsenal)' })).toBeVisible();
-  console.log('Cell expanded.');
+  console.log('Cell expanded successfully.');
 });
 
 test('Delete Column - Undo/Redo', async ({ page }) => {
@@ -221,15 +221,15 @@ test('Delete Column - Undo/Redo', async ({ page }) => {
   await columnFootball.click();
   await ui.deleteSelectedBtn.click();
   await expect(columnFootball).not.toBeVisible();
-  console.log('Column "Football Club" deleted.');
+  console.log('Column "Football Club" deleted successfully.');
 
   await ui.undoBtn.click();
   await expect(columnFootball).toBeVisible();
-  console.log('Operation Undo.');
+  console.log('Operation Undo successfully.');
 
   await ui.redoBtn.click();
   await expect(columnFootball).not.toBeVisible();
-  console.log('Operation Redo.');
+  console.log('Operation Redo successfully.');
 });
 
 test('Refine Matching Type', async ({ page }) => {

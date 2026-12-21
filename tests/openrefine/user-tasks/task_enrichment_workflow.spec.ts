@@ -1,15 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { checkOrAddService } from "../../utils/setup.utils";
+import { TEST_CONFIG } from '../../test.config';
+
+const { baseDirectory, urlOpenrefine } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_user_task.csv`;
 
 test('Full Workflow', async ({ page }) => {
   test.setTimeout(1000000);
-  await page.goto('http://127.0.0.1:3333/#create-project');
+  test.skip(!baseDirectory || !urlOpenrefine, 'Please configure TEST_BASE_DIRECTORY and urlOpenrefine');
+  await page.goto(urlOpenrefine);
 
   //Upload file
   await test.step('Upload file', async () => {
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_user_task.csv`;
     await page.getByRole('button', { name: 'Choose File' }).click();
     await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
     await page.getByRole('button', { name: 'Next »' }).click();
@@ -35,6 +37,7 @@ test('Full Workflow', async ({ page }) => {
     await page.getByRole('button', { name: 'OK' }).click();
     await expect(page.locator('#notification').getByText('Create new column Match Date')).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Match Date iso' })).toBeVisible();
+    console.log('Date Formatter: Column modified successfully.');
   });
 
   //Reconciliation Match Location Wikidata providing Match Country column as context
@@ -58,6 +61,7 @@ test('Full Workflow', async ({ page }) => {
     await expect(page.getByText('Reconcile cells in column Match Location to type Q42744322')).toBeVisible();
     await expect(page.getByText('includematched14')).toBeVisible({ timeout: 100000 });
     await expect(page.getByText('includenone1')).toBeVisible({ timeout: 100000 });
+    console.log('Wikidata: Column reconciled successfully.');
   });
 
   //Entity Matching Reviison for Ubstadt-Weiher and Manual Reconciliation
@@ -69,6 +73,7 @@ test('Full Workflow', async ({ page }) => {
     await page.getByText('Q520414Ubstadt-').click();
     await expect(page.locator('#notification').getByText('Match item Ubstadt-Weiher')).toBeVisible({ timeout: 100000 });
     await expect(page.getByText('includematched15')).toBeVisible();
+    console.log('Cell reconciled successfully by addition.');
   });
 
   //Extract coordinates from Match Location
@@ -84,6 +89,7 @@ test('Full Workflow', async ({ page }) => {
     await expect(page.getByRole('columnheader', { name: 'coordinate location' })).toBeVisible({ timeout: 100000 });
     await page.getByRole('button', { name: 'OK' }).click();
     await expect(page.getByRole('columnheader', { name: 'coordinate location' })).toBeVisible({ timeout: 100000 });
+    console.log('Coordinates extracted successfully.');
   });
 
   //Extension Meteo Properties max temperature and minimum temperature
@@ -160,11 +166,13 @@ test('Full Workflow', async ({ page }) => {
     await page.getByRole('link', { name: 'Edit column' }).click();
     await page.getByRole('link', { name: 'Remove this column' }).click();
     await expect(page.locator('#notification')).toBeVisible();
+    console.log('Meteo Properties: Table extended successfully.');
   });
 
   //Export
   await test.step('Export', async () => {
     await page.getByRole('link', { name: 'Export' }).click();
     await page.getByRole('link', { name: 'Comma-separated value' }).click();
+    console.log('Table exported successfully.');
   });
 });

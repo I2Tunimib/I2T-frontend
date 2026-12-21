@@ -1,6 +1,28 @@
 import { expect } from '@playwright/test';
+import { TEST_CONFIG } from '../test.config';
 
-export const login = async (page, url, username, password) => {
+export const login = async (
+  page,
+  url = TEST_CONFIG.urlLocal,
+  username = TEST_CONFIG.admin.username,
+  password = TEST_CONFIG.admin.password
+) => {
+  await page.goto(url);
+  await page.getByRole('link', { name: 'Get started' }).click();
+  await page.locator('input[name="username"]').fill(username);
+  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page).toHaveURL(/datasets/, { timeout: 10000 });
+  const dashboardHeader = page.getByRole('heading', { name: 'Datasets' });
+  await expect(dashboardHeader).toBeVisible();
+};
+
+export const loginChronos = async (
+  page,
+  url = TEST_CONFIG.urlChronos,
+  username = TEST_CONFIG.chronos.username,
+  password = TEST_CONFIG.chronos.password
+) => {
   await page.goto(url);
   await page.getByRole('link', { name: 'Get started' }).click();
   await page.locator('input[name="username"]').fill(username);
@@ -115,7 +137,6 @@ export const getOrCreateTable = async (page, tableName, filePath) => {
       } catch {}
     }
   }
-  await tableLink.click();
 };
 
 export const checkOrAddService = async (page, serviceName, serviceURL) => {

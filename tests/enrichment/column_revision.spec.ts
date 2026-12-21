@@ -1,17 +1,19 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName } = TEST_CONFIG;
 
 test.beforeEach(async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
+  const filePath = `${baseDirectory}/table_fullTableAnnotation.json`;
   const tableName = 'table_columnRevision';
 
   await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -95,7 +97,7 @@ test('Column Revision - Named Entity Type', async ({ page, context }) => {
   await ui.confirmCloseBtn.click();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('Addition of "vendor" type successful.');
+  console.log('"vendor" type added successfully.');
 });
 
 test('Column Revision - Literal Type', async ({ page, context }) => {
@@ -125,10 +127,10 @@ test('Column Revision - Literal Type', async ({ page, context }) => {
   await ui.confirmCloseBtn.click();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('Addition of "vendor" type successful.');
 
   await page.getByLabel('kind-literal').hover();
   await expect(page.getByText('Literal (DATE)')).toBeVisible();
+  console.log('"DATE" type added successfully.');
 });
 
 test('Column Revision - Property (entity-entity)', async ({ page, context }) => {
@@ -187,7 +189,7 @@ test('Column Revision - Property (entity-entity)', async ({ page, context }) => 
   await ui.confirmCloseBtn.click();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('Addition of "kit supplier" property successful.');
+  console.log('"kit supplier" property added successfully.');
 });
 
 test('Column Revision - Property (entity-literal)', async ({ page, context }) => {
@@ -244,5 +246,5 @@ test('Column Revision - Property (entity-literal)', async ({ page, context }) =>
   await page.getByRole('button', { name: 'View', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Match Location' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'wd:P585' })).toBeVisible();
-  console.log('Addition of "point in time" property successful.');
+  console.log('"point in time" property added successfully.');
 });

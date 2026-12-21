@@ -1,12 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { checkOrAddService } from '../../utils/setup.utils';
+import { TEST_CONFIG } from '../../test.config';
+
+const { baseDirectory, urlOpenrefine } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_user_task.csv`;
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('http://127.0.0.1:3333/#create-project');
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_user_task.csv`;
+  test.skip(!baseDirectory || !urlOpenrefine, 'Please configure TEST_BASE_DIRECTORY and urlOpenrefine');
+  await page.goto(urlOpenrefine);
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -51,9 +53,10 @@ test('Entity Matching Revision - Selection', async ({ page }) => {
   await page.getByRole('button', { name: 'Match this cell' }).click();
   await expect(page.locator('#notification').getByText('Match Aston Villa (Q18711) to')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Aston Villa' })).toBeVisible();
+  console.log('Cell reconciled successfully by selection.');
 });
 
-test('Entity Matching Revision - Search', async ({ page }) => {
+test('Entity Matching Revision - Addition', async ({ page }) => {
   const wikidataAlligatorService = "Alligator EMD Reconciliation Service";
   const wikidataAlligatorURL = "http://vm.chronos.disco.unimib.it:3004/alligator/reconcile";
 
@@ -90,4 +93,5 @@ test('Entity Matching Revision - Search', async ({ page }) => {
   await page.getByRole('listitem').filter({ hasText: 'Q476836Arsenal F.C.' }).getByRole('strong').click();
   await expect(page.locator('#notification').getByText('Match item Arsenal F.C. (')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Arsenal F.C.' })).toBeVisible();
+  console.log('Cell reconciled successfully by addition.');
 });

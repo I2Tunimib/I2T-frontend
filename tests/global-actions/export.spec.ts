@@ -1,22 +1,26 @@
 import { test, expect } from '@playwright/test';
 import { login, getOrCreateDataset, getOrCreateTable } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, urlChronos, chronos } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_fullTableAnnotation.json`;
 
 test.beforeEach(async ({ page }) => {
-  const urlChronos = 'http://vm.chronos.disco.unimib.it:3001/';
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
+  test.skip(
+    !baseDirectory || !chronos.username || !chronos.password,
+    'Please configure TEST_BASE_DIRECTORY and Chronos credentials in .env',
+  );
+
   const datasetName = 'Evaluation';
   const tableName = 'table_export';
-  const username = 'USERNAME';
-  const password = 'PASSWORD';
 
-  await login(page, urlChronos, username, password);
+  await login(page, urlChronos, chronos.username, chronos.password);
   await getOrCreateDataset(page, datasetName);
   await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
   console.log('Dataset "Evaluation" opened.');
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   await expect(page.getByRole('textbox').first()).toBeVisible();
   console.log('Table opened.');
 });
@@ -36,7 +40,7 @@ test('Export JSON Format', async ({ page }) => {
   //Downloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('JSON exported.');
+  console.log('JSON exported successfully.');
 });
 
 test('Export CSV Format', async ({ page }) => {
@@ -54,7 +58,7 @@ test('Export CSV Format', async ({ page }) => {
   //Downloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('CSV exported.');
+  console.log('CSV exported successfully.');
 });
 
 test('Export RDF turtle Format', async ({ page }) => {
@@ -80,7 +84,7 @@ test('Export RDF turtle Format', async ({ page }) => {
   //Donwloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('RDF turtle exported.');
+  console.log('RDF turtle exported successfully.');
 });
 
 test('Export RDF XML Format', async ({ page }) => {
@@ -106,7 +110,7 @@ test('Export RDF XML Format', async ({ page }) => {
   //Downloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('RDF XML exported.');
+  console.log('RDF XML exported successfully.');
 });
 
 test('Export RDF JSON-LD Format', async ({ page }) => {
@@ -132,7 +136,7 @@ test('Export RDF JSON-LD Format', async ({ page }) => {
   //Downloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('RDF JSON-LD exported.');
+  console.log('RDF JSON-LD exported successfully.');
 });
 
 test('Export RDF TriG Format', async ({ page }) => {
@@ -156,7 +160,7 @@ test('Export RDF TriG Format', async ({ page }) => {
   await page.getByRole('radio', { name: 'All (Including all matching' }).check();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('RDF TriG exported.');
+  console.log('RDF TriG exported successfully.');
 });
 
 test('Export RDF TriX Format', async ({ page }) => {
@@ -182,7 +186,7 @@ test('Export RDF TriX Format', async ({ page }) => {
   //Downloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('RDF TriX exported.');
+  console.log('RDF TriX exported successfully.');
 });
 
 test('Export RDF N-Quads Format', async ({ page }) => {
@@ -208,7 +212,7 @@ test('Export RDF N-Quads Format', async ({ page }) => {
   //Downloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('RDF N-Quads exported.');
+  console.log('RDF N-Quads exported successfully.');
 });
 
 test('Export RDF N-Triples Format', async ({ page }) => {
@@ -234,7 +238,7 @@ test('Export RDF N-Triples Format', async ({ page }) => {
   //Downloading
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('RDF N-Triples exported.');
+  console.log('RDF N-Triples exported successfully.');
 });
 
 test('Export Python Pipeline Format', async ({ page }) => {
@@ -250,7 +254,7 @@ test('Export Python Pipeline Format', async ({ page }) => {
   await page.getByRole('option', { name: 'Python pipeline' }).click();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('Python Pipeline exported.');
+  console.log('Python Pipeline exported successfully.');
 });
 
 test('Export Jupyter Pipeline Format', async ({ page }) => {
@@ -266,5 +270,5 @@ test('Export Jupyter Pipeline Format', async ({ page }) => {
   await page.getByRole('option', { name: 'Jupyter notebook pipeline' }).click();
   await expect(ui.confirmBtn).toBeEnabled();
   await ui.confirmBtn.click();
-  console.log('Jupyter Pipeline exported.');
+  console.log('Jupyter Pipeline exported successfully.');
 });

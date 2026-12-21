@@ -14,22 +14,24 @@ import {
   reconciliationDialog,
 } from "../utils/reconciliation.utils";
 import { dateFormatterConfig, modificationDialog } from "../utils/modification.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName, urlChronos, admin } = TEST_CONFIG;
+const extensionFilePath = `${baseDirectory}/table_extension.json`;
+const extensionGenFilePath = `${baseDirectory}/table_extensionGen.json`;
 
 test.describe('Test in local', () => {
   test.beforeEach(async ({ page }) => {
-    const datasetName = 'Dataset_test';
-
+    test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
     await openTestDataset(page, datasetName);
-    console.log('Dataset "Dataset_test" opened.');
+    console.log(`Dataset "${datasetName}" opened.`);
   });
 
   test('Extension: Annotation Properties', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -48,16 +50,14 @@ test.describe('Test in local', () => {
      * @param {string[]} params
      */
     await propertiesConfig(page, 'Match Country', 'Annotation properties', ['ID of entities', 'Name of entities']);
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Annotation Properties extender.');
   });
 
   test('Extension: Annotation Properties (Wikidata)', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -70,16 +70,14 @@ test.describe('Test in local', () => {
      * @param {string[]} params
      */
     await propertiesConfig(page, 'Football Club', 'Annotation properties (Wikidata)', ['ID of entities', 'URL of entities', 'Name of entities', 'Description of entities']);
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Annotation Properties (Wikidata) extender.');
   });
 
   test('Extension: Geo Properties (Wikidata)', async ({ page }) => {
     test.setTimeout(1200000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -100,16 +98,14 @@ test.describe('Test in local', () => {
      * @param {string[]} params
      */
     await propertiesConfig(page, 'Match Location', 'Geo Properties (Wikidata)', ['Coordinate', 'Time zone', 'Postal code']);
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Geo Properties (Wikidata) extender.');
   });
 
   test('Extension: Meteo Properties (OpenMeteo) - Daily', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -139,16 +135,14 @@ test.describe('Test in local', () => {
       ],
       true,
     );
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Meteo Properties (OpenMeteo) extender.');
   });
 
   test('Extension: Meteo Properties (OpenMeteo) - Hourly, Error', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -168,16 +162,14 @@ test.describe('Test in local', () => {
       false,
       true,
     );
-    console.log('Error detected: Invalid column.');
+    console.log('Error detected successfully in Meteo Properties (OpenMeteo): Invalid column .');
   });
 
   test('Extension: Meteo Properties (OpenMeteo) - Hourly', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -194,7 +186,7 @@ test.describe('Test in local', () => {
       true,
       undefined
     );
-    console.log('Date Formatter successfully.');
+    console.log('Column modified successfully with Date Formatter modifier.');
 
     await extensionDialog(page, 'Match Location', 'Meteo Properties (OpenMeteo)');
     await meteoPropsConfig(
@@ -209,16 +201,14 @@ test.describe('Test in local', () => {
       ],
       false,
     );
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Meteo Properties (OpenMeteo) extender.');
   });
 
   test('Extension: SPARQL (Wikidata)', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -235,16 +225,15 @@ test.describe('Test in local', () => {
      */
     await sparqlConfig(page, 'Manager', ['?positionLabel'], '?item wdt:P413 ?position .\n' +
       'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }', undefined, undefined);
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with SPARQL (Wikidata) extender.');
   });
 
   test('Extension: Wikidata Properties', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
+    test.setTimeout(120000);
     const tableName = 'table_extension';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -257,18 +246,15 @@ test.describe('Test in local', () => {
      * @param {string[]} properties
      */
     await wikiPropsConfig(page, 'Manager', ['P413']);
-    console.log('Extension successfully.');
     await expect(page.getByRole('columnheader', { name: 'position played on team' })).toBeVisible();
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Wikidata properties extender.');
   });
 
   test('Extension: Geo Route (OSRM) - Car', async ({ page }) => {
     test.setTimeout(1200000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extensionGen.json`;
     const tableName = 'table_extensionGeoRoute';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionGenFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -301,16 +287,14 @@ test.describe('Test in local', () => {
         'Route path'
       ],
     );
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Geo Route (OSRM) extender.');
   });
 
   test('Extension: Geo Route (OSRM) - Foot', async ({ page }) => {
     test.setTimeout(1200000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extensionGen.json`;
     const tableName = 'table_extensionGeoRoute';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionGenFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -334,28 +318,22 @@ test.describe('Test in local', () => {
         'Route path'
       ],
     );
-    console.log('Extension successfully.');
+    console.log('Table extended successfully with Geo Route (OSRM) extender.');
   });
 });
 
 test('Extension: Geo Route (HERE)', async ({ page }) => {
   test.setTimeout(120000);
-  const urlChronos = 'http://vm.chronos.disco.unimib.it:3001/';
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_extension';
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extension.json`;
-  //Please provide your username and password
-  const username = 'test';
-  const password = 'test';
+  test.skip(!baseDirectory || !admin.username || !admin.password, 'Please configure TEST_BASE_DIRECTORY, TEST_USERNAME and TEST_PASSWORD in .env');
 
-  await login(page, urlChronos, username, password);
+  const tableName = 'table_extension';
+  await login(page, urlChronos, admin.username, admin.password);
   await getOrCreateDataset(page, datasetName);
   await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
   console.log('Dataset "Dataset_test" opened.');
 
-  await getOrCreateTable(page, tableName, filePath);
+  await getOrCreateTable(page, tableName, extensionFilePath);
+  await page.getByRole('link', { name: tableName }).click();
   await expect(page.getByRole('textbox').first()).toBeVisible();
   console.log('Table opened.');
 
@@ -384,5 +362,5 @@ test('Extension: Geo Route (HERE)', async ({ page }) => {
   await expect(page.getByRole('gridcell', { name: 'null' }).nth(5)).not.toBeVisible();
   await expect(page.getByRole('gridcell', { name: 'null' }).nth(4)).not.toBeVisible();
   await expect(page.getByRole('gridcell', { name: 'null' }).nth(3)).not.toBeVisible();
-  console.log('Extension successfully.');
+  console.log('Table extended successfully with Geo Route (HERE) extender.');
 });

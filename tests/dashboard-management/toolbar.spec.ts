@@ -1,12 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { login } from "../utils/setup.utils";
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, urlLocal, admin } = TEST_CONFIG;
 
 test.beforeEach(async ({ page }) => {
-  const urlLocal = '/';
-  const username = 'test';
-  const password = 'test';
-  await login(page, urlLocal, username, password);
+  test.setTimeout(120000);
+  test.skip(!baseDirectory || !admin.username || !admin.password, 'Please configure TEST_BASE_DIRECTORY, TEST_USERNAME and TEST_PASSWORD in .env');
+  await login(page, urlLocal, admin.username, admin.password);
 });
 
 test('General Help', async ({ page }) => {
@@ -92,7 +94,7 @@ test('Search Table', async ({ page }) => {
   await resultLink.click();
   await expect(tableNameHeading).toBeVisible();
   await expect(tableNameHeading).toHaveValue(tableName);
-  console.log('Table found and opened.');
+  console.log('Table found and opened successfully.');
 });
 
 test('Logout', async ({ page }) => {
@@ -102,5 +104,5 @@ test('Logout', async ({ page }) => {
 
   //Back to Landing page
   await expect(page).toHaveURL('/');
-  console.log('Logout successful: User redirected to landing page.');
+  console.log('Logout successfully: User redirected to landing page.');
 });

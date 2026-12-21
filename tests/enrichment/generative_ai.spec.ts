@@ -1,378 +1,251 @@
 import { test, expect } from '@playwright/test';
 import { login, getOrCreateDataset, getOrCreateTable, openTestDataset } from '../utils/setup.utils';
-import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+import {
+  chMatchingConfig,
+  cofogLlmClassifierConfig,
+  customLlmExtenderConfig,
+  customLlmModifierConfig,
+  customLlmReconcilerConfig,
+  customLlmReconcilerWikidataConfig,
+  genAIDialog
+} from "../utils/generative_ai.utils";
+import { extensionDialog, propertiesConfig } from "../utils/extension.utils";
+
+const { baseDirectory, datasetName, urlChronos, chronos } = TEST_CONFIG;
+const sampleCsvPath = `${baseDirectory}/table_sample.csv`;
+const extensionGenFilePath = `${baseDirectory}/table_extensionGen.json`;
 
 test.describe('Test in local', () => {
   test.beforeEach(async ({ page }) => {
-    const datasetName = 'Dataset_test';
-
+    test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
     await openTestDataset(page, datasetName);
-    console.log('Dataset "Dataset_test" opened.');
+    console.log(`Dataset "${datasetName}" opened.`);
   });
 
   test('Modification: Custom - Join', async ({ page }) => {
     test.setTimeout(120000);
-    const ui = getComponents(page);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
     const tableName = 'table_genAI';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, sampleCsvPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
     console.log('Table opened.');
 
-    const columnMatchLoc = page.getByRole('columnheader', { name: 'Match Location' });
-    const selectService = page.getByText('Choose a service of the selected type...');
-
-    await columnMatchLoc.click();
-    console.log('Column "Match Location" selected.');
-
-    await expect(ui.genAIBtn).toBeEnabled();
-    await ui.genAIBtn.click();
-
-    await page.getByText('Choose a service type...').click();
-    await page.getByRole('option', { name: 'Modification', exact: true }).click();
-    await expect(selectService).toBeEnabled();
-    await selectService.click();
-    await page.getByRole('option', { name: 'Custom (LLM Modifier)', exact: true }).click();
-    await expect(page.getByText('A flexible LLM-powered modification service')).toBeVisible();
+    await genAIDialog(page, 'Match Location', 'Modification', 'Custom (LLM Modifier)');
     console.log('Custom (LLM Modifier) selected.');
 
-    await page.getByRole('radio', { name: 'Join multiple' }).check();
-    await page.locator('#mui-component-select-columnToJoin').click();
-    await page.getByRole('option', { name: 'Match Country', exact: true }).click();
-    await ui.confirmComponentBtn('listbox').click();
-    console.log('Column "Match Country" selected as additional column.');
-
-    await expect(page.getByRole('combobox', { name: 'Match Country' })).toBeVisible();
-    await page.getByRole('radio', { name: 'Use default names' }).check();
-    const prompt = page.getByRole('textbox', { name: 'Modification prompt' });
-    await prompt.click();
-    await prompt.fill('Merge Match Location and Match Country into a joined column using a comma as separator. Trim spaces and capitalize properly.');
-    await ui.confirmComponentBtn('dialog').click();
-    console.log('Modification in process.');
-
-    await expect(page.getByText('column processed')).toBeVisible({ timeout: 100000 });
-    await expect(page.getByRole('columnheader', { name: 'Match Location_Match Country' })).toBeVisible();
-    console.log('Modification successfully.');
+    /**
+     * Configuration of Custom (LLM Modifier) modifier
+     * * @param {import('@playwright/test').Page} page
+     * @param {string} option
+     * @param {string} instruction
+     * @param {string[]} additionalColumns
+     * @param {string} namingMode
+     * @param {string} newColumn
+     */
+    await customLlmModifierConfig(
+      page,
+      'Join multiple',
+      'Merge Match Location and Match Country into a joined column using a comma as separator. Trim spaces and capitalize properly. From right (last occurrence)',
+      [],
+      'Use default names',
+      '',
+    );
+    console.log('Column modified successfully with Custom (LLM Modifier) modifier.');
   });
 
   test('Modification: Custom - Split', async ({ page }) => {
     test.setTimeout(120000);
-    const ui = getComponents(page);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
     const tableName = 'table_genAI';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, sampleCsvPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
     console.log('Table opened.');
 
-    const columnManager = page.getByRole('columnheader', { name: 'Manager' });
-    const selectService = page.getByText('Choose a service of the selected type...');
-
-    await columnManager.click();
-    console.log('Column "Manager" selected.');
-
-    await expect(ui.genAIBtn).toBeEnabled();
-    await ui.genAIBtn.click();
-
-    await page.getByText('Choose a service type...').click();
-    await page.getByRole('option', { name: 'Modification', exact: true }).click();
-    await expect(selectService).toBeEnabled();
-    await selectService.click();
-    await page.getByRole('option', { name: 'Custom (LLM Modifier)', exact: true }).click();
-    await expect(page.getByText('A flexible LLM-powered modification service')).toBeVisible();
+    await genAIDialog(page, 'Manager', 'Modification', 'Custom (LLM Modifier)');
     console.log('Custom (LLM Modifier) selected.');
 
-    await page.getByRole('radio', { name: 'Split a single column' }).check();
-    await page.getByRole('radio', { name: 'Rename' }).check();
-    const renameField = page.getByRole('textbox', { name: 'Rename new columns' });
-    await renameField.click();
-    await renameField.fill('Manager_Name, Manager_Surname');
-    const prompt = page.getByRole('textbox', { name: 'Modification prompt' });
-    await prompt.click();
-    await prompt.fill('From \'Manager\' extract name, and surname. Return values exactly as: Manager_Name | Manager_Surname.');
-    await ui.confirmComponentBtn('dialog').click();
-    console.log('Modification in process.');
-
-    await expect(page.getByText('columns processed')).toBeVisible({ timeout: 100000 });
-    await expect(page.getByRole('columnheader', { name: 'Manager_Name' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Manager_Surname' })).toBeVisible();
-    console.log('Modification successfully.');
+    await customLlmModifierConfig(
+      page,
+      'Split a single column',
+      'From \'Manager\' extract name, and surname. Return values exactly as: Manager_Name | Manager_Surname.',
+      [],
+      'Rename',
+      'Manager_Name, Manager_Surname',
+    );
+    console.log('Column modified successfully with Custom (LLM Modifier) modifier.');
   });
 
   test('Modification: Custom - Edit', async ({ page }) => {
     test.setTimeout(120000);
-    const ui = getComponents(page);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
     const tableName = 'table_genAI';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, sampleCsvPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
     console.log('Table opened.');
 
-    const columnMatchDate = page.getByRole('columnheader', { name: 'Match Date' });
-    const selectService = page.getByText('Choose a service of the selected type...');
-
-    await columnMatchDate.click();
-    console.log('Column "Match Date" selected.');
-
-    await expect(ui.genAIBtn).toBeEnabled();
-    await ui.genAIBtn.click();
-
-    await page.getByText('Choose a service type...').click();
-    await page.getByRole('option', { name: 'Modification', exact: true }).click();
-    await expect(selectService).toBeEnabled();
-    await selectService.click();
-    await page.getByRole('option', { name: 'Custom (LLM Modifier)', exact: true }).click();
-    await expect(page.getByText('A flexible LLM-powered modification service')).toBeVisible();
+    await genAIDialog(page, 'Match Date', 'Modification', 'Custom (LLM Modifier)');
     console.log('Custom (LLM Modifier) selected.');
 
-    await page.getByRole('radio', { name: 'Edit' }).check();
-    const prompt = page.getByRole('textbox', { name: 'Modification prompt' });
-    await prompt.click();
-    await prompt.fill('Standardize dates to ISO format (YYYY-MM-DD). If missing, return an empty string.');
-    await ui.confirmComponentBtn('dialog').click();
-    console.log('Modification in process.');
-
-    await expect(page.getByText('column processed')).toBeVisible({ timeout: 100000 });
-    await expect(page.getByText('2017-12-12', { exact: true })).toBeVisible();
-    console.log('Modification successfully.');
+    await customLlmModifierConfig(
+      page,
+      'Edit',
+      'Standardize dates to ISO format (YYYY-MM-DD). If missing, return an empty string.',
+      [],
+      '',
+      '',
+    );
+    console.log('Column modified successfully with Custom (LLM Modifier) modifier.');
   });
 
   test('Reconciliation: Custom', async ({ page }) => {
     test.setTimeout(120000);
-    const ui = getComponents(page);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
     const tableName = 'table_genAI';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, sampleCsvPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
     console.log('Table opened.');
 
-    const columnMatchLoc = page.getByRole('columnheader', { name: 'Match Location' });
-    const selectService = page.getByText('Choose a service of the selected type...');
-
-    await columnMatchLoc.click();
-    console.log('Column "Match Location" selected.');
-
-    await expect(ui.genAIBtn).toBeEnabled();
-    await ui.genAIBtn.click();
-
-    await page.getByText('Choose a service type...').click();
-    await page.getByRole('option', { name: 'Reconciliation', exact: true }).click();
-    await expect(selectService).toBeEnabled();
-    await selectService.click();
-    await page.getByRole('option', { name: 'Custom (LLM Reconciler)', exact: true }).click();
-    await expect(page.getByText('A flexible LLM-powered reconciliation service')).toBeVisible();
+    await genAIDialog(page, 'Match Location', 'Reconciliation', 'Custom (LLM Reconciler)');
     console.log('Custom (LLM Reconciler) selected.');
 
-    await page.getByRole('textbox', { name: 'Entity prefix' }).click();
-    await page.getByRole('textbox', { name: 'Entity prefix' }).fill('geo');
-    await page.getByRole('textbox', { name: 'Base URI' }).click();
-    await page.getByRole('textbox', { name: 'Base URI' }).fill('https://www.geonames.org/');
-    await page.getByRole('textbox', { name: 'Reconciliation prompt' }).click();
-    await page.getByRole('textbox', { name: 'Reconciliation prompt' }).fill('Match this location to a GeoNames entity. Return the entity ID, name, description, and confidence score (0-100).');
-    await ui.confirmComponentBtn('dialog').click();
-    console.log('Reconciliation in process.');
-
-    await expect(page.getByText('Reconciliation completed')).toBeVisible({ timeout: 100000 });
-    await ui.expandCellBtn.click();
-    await expect(page.getByRole('link', { name: 'geo:2890473 (Kirchheim unter Teck)' }).first()).toBeVisible();
-    console.log('Reconciliation successfully.');
+    /**
+     * Configuration of Custom (LLM Reconciler) reconciler
+     * * @param {import('@playwright/test').Page} page
+     * @param {string} prefix
+     * @param {string} baseURI
+     * @param {string} instructions
+     */
+    await customLlmReconcilerConfig(
+      page,
+      'geo',
+      'https://www.geonames.org/',
+      'Match this location to a GeoNames entity. Return the entity ID, name, description, and confidence score (0-100).'
+    );
+    console.log('Column reconciler successfully with Custom (LLM Reconciler) reconciler.');
   });
 
   test('Reconciliation: Custom - Wikidata', async ({ page }) => {
     test.setTimeout(120000);
-    const ui = getComponents(page);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
     const tableName = 'table_genAI';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, sampleCsvPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
     console.log('Table opened.');
 
-    const columnMatchLoc = page.getByRole('columnheader', { name: 'Match Location' });
-    const selectService = page.getByText('Choose a service of the selected type...');
+    await genAIDialog(page, 'Match Location', 'Reconciliation', 'Custom Wikidata (LLM Reconciler)');
+    console.log('Custom Wikidata (LLM Reconciler) selected.');
 
-    await columnMatchLoc.click();
-    console.log('Column "Match Location" selected.');
-
-    await expect(ui.genAIBtn).toBeEnabled();
-    await ui.genAIBtn.click();
-
-    await page.getByText('Choose a service type...').click();
-    await page.getByRole('option', { name: 'Reconciliation', exact: true }).click();
-    await expect(selectService).toBeEnabled();
-    await selectService.click();
-    await page.getByRole('option', { name: 'Custom Wikidata (LLM Reconciler)', exact: true }).click();
-    await expect(page.getByText('A flexible LLM-powered reconciliation service that matches text values to Wikidata entities ')).toBeVisible();
-    console.log('Custom (LLM Reconciler) selected.');
-
-    await page.locator('#mui-component-select-additionalColumns').click();
-    await page.getByRole('option', { name: 'Match Country', exact: true }).click();
-    await ui.confirmComponentBtn('listbox').click();
-    console.log('Column "Match Country" selected as additional column.');
-
-    await expect(page.getByRole('combobox', { name: 'Match Country' })).toBeVisible();
-    await ui.confirmComponentBtn('dialog').click();
-    console.log('Reconciliation in process.');
-
-    await expect(page.getByText('Reconciliation completed')).toBeVisible({ timeout: 100000 });
-    await ui.expandCellBtn.click();
-    await expect(page.getByRole('link', { name: 'wd:Q14866 (Kirchheim unter Teck)' }).first()).toBeVisible();
-    console.log('Reconciliation successfully.');
+    /**
+     * Configuration of Custom Wikidata (LLM Reconciler) reconciler
+     * * @param {import('@playwright/test').Page} page
+     * @param {string[]} additionalColumns
+     */
+    await customLlmReconcilerWikidataConfig(
+      page,
+      ['Match Country'],
+    );
+    console.log('Column reconciled successfully with Custom Wikidata (LLM Reconciler) reconciler.');
   });
 
   test('Extension: COFOG', async ({ page }) => {
     test.setTimeout(120000);
-    const ui = getComponents(page);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extensionGen.json`;
     const tableName = 'table_extensionGenAI';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, extensionGenFilePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
     console.log('Table opened.');
 
-    const columnSupplier = page.getByRole('columnheader', { name: 'Supplier' });
-    const selectServiceExt = page.getByText('Choose an extension service...');
-    const selectServiceGen = page.getByText('Choose a service of the selected type...');
+    await extensionDialog(page, 'Supplier', 'Annotation properties (Wikidata)');
+    await propertiesConfig(page, 'Supplier', 'Annotation properties (Wikidata)', ['Description of entities']);
+    console.log('Table extended successfully with Annotation Properties (Wikidata) extender.');
 
-    await columnSupplier.click();
-    console.log('Column "Supplier" selected.');
-
-    await expect(ui.extensionBtn).toBeEnabled();
-    await ui.extensionBtn.click();
-    await selectServiceExt.click();
-    await page.getByRole('option', { name: 'Annotation properties (Wikidata)', exact: true }).click();
-    await expect(page.getByText('An extender that extracts Wikidata metadata')).toBeVisible();
-    console.log('Annotation properties (Wikidata) selected.');
-    await page.getByRole('checkbox', { name: 'Description of entities' }).check();
-    await ui.confirmComponentBtn('dialog').click();
-    console.log('Extension in process.');
-
-    await expect(page.getByText('column added')).toBeVisible();
-    console.log('Extension successfully.');
-
-    await expect(ui.genAIBtn).toBeEnabled();
-    await ui.genAIBtn.click();
-
-    await page.getByText('Choose a service type...').click();
-    await page.getByRole('option', { name: 'Extension', exact: true }).click();
-    await expect(selectServiceGen).toBeEnabled();
-    await selectServiceGen.click();
-    await page.getByRole('option', { name: 'COFOG (LLM Classifier)', exact: true }).click();
-    await expect(page.getByText('A classification service that assigns a government department')).toBeVisible();
+    await genAIDialog(page, 'Supplier', 'Extension', 'COFOG (LLM Classifier)');
     console.log('COFOG (LLM Classifier) selected.');
 
-    await page.locator('#mui-component-select-description').click();
-    await page.locator('#menu-description').getByText('description_Supplier').click();
-    await ui.confirmBtn.click();
-    await expect(page.getByText('columns added')).toBeVisible({ timeout: 100000 });
-    await expect(page.getByRole('columnheader', { name: 'COFOG Category' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Confidence' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Reasoning' })).toBeVisible();
-    console.log('Extension successfully.');
+    /**
+     * Configuration of COFOG (LLM Classifier) extender
+     * * @param {import('@playwright/test').Page} page
+     * @param {string} description
+     * @param {string} country
+     */
+    await cofogLlmClassifierConfig(
+      page,
+      'description_Supplier',
+      '',
+    );
+    console.log('Table extended successfully with COFOG extender.');
   });
 
   test('Extension: Custom', async ({ page }) => {
     test.setTimeout(120000);
-    const ui = getComponents(page);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
     const tableName = 'table_genAI';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, sampleCsvPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
     console.log('Table opened.');
 
-    const columnMatchCountry = page.getByRole('columnheader', { name: 'Match Country' });
-    const selectService = page.getByText('Choose a service of the selected type...');
-
-    await columnMatchCountry.click();
-    console.log('Column "Match Country" selected.');
-
-    await expect(ui.genAIBtn).toBeEnabled();
-    await ui.genAIBtn.click();
-
-    await page.getByText('Choose a service type...').click();
-    await page.getByRole('option', { name: 'Extension', exact: true }).click();
-    await expect(selectService).toBeEnabled();
-    await selectService.click();
-    await page.getByRole('option', { name: 'Custom (LLM Extender)', exact: true }).click();
-    await expect(page.getByText('A flexible LLM-powered extension service')).toBeVisible();
+    await genAIDialog(page, 'Match Country', 'Extension', 'Custom (LLM Extender)');
     console.log('Custom (LLM Extender) selected.');
 
-    await page.getByRole('textbox', { name: 'Output column names' }).click();
-    await page.getByRole('textbox', { name: 'Output column names' }).fill('Supplier_Length');
-    const prompt = page.getByRole('textbox', { name: 'Extension prompt' });
-    await prompt.click();
-    await prompt.fill('Count the characters and return as Supplier_Length.');
-
-    await ui.confirmBtn.click();
-    await expect(page.getByText('column added')).toBeVisible({ timeout: 100000 });
-    await expect(page.getByRole('columnheader', { name: 'Supplier_Length' })).toBeVisible();
+    /**
+     * Configuration of Custom (LLM Extender) extender
+     * * @param {import('@playwright/test').Page} page
+     * @param {string} newColumns
+     * @param {string} instructions
+     * */
+    await customLlmExtenderConfig(
+      page,
+      'Supplier_Length',
+      'Count the characters and return as Supplier_Length.'
+    );
+    console.log('Table extended successfully with Custom (LLM Extender) extender.');
   });
 });
 
 test('Extension: CH', async ({ page }) => {
   test.setTimeout(120000);
-  const ui = getComponents(page);
-  const urlChronos = 'http://vm.chronos.disco.unimib.it:3001/';
-  const datasetName = 'Evaluation';
+  test.skip(!baseDirectory || !chronos.username || !chronos.password, 'Please configure TEST_BASE_DIRECTORY, TEST_CHRONOS_USERNAME and TEST_CHRONOS_PASSWORD in .env');
+
+  const evalDatasetName = 'Evaluation';
   const tableName = 'table_extension';
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_extensionGen.json`;
-  //Please provide your username and password
-  const username = 'USERNAME';
-  const password = 'PASSWORD';
 
-  await login(page, urlChronos, username, password);
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
+  await login(page, urlChronos, chronos.username, chronos.password);
+  await getOrCreateDataset(page, evalDatasetName);
+  await expect(page.getByRole('heading', { name: evalDatasetName })).toBeVisible();
+  console.log(`Dataset "${evalDatasetName}" opened.`);
 
-  await getOrCreateTable(page, tableName, filePath);
+  await getOrCreateTable(page, tableName, extensionGenFilePath);
+  await page.getByRole('link', { name: tableName }).click();
   await expect(page.getByRole('textbox').first()).toBeVisible();
   console.log('Table opened.');
 
-  await expect(page.locator('th').filter({ hasText: 'Supplier' })).toBeVisible();
-  await page.locator('th').filter({ hasText: 'Supplier' }).click();
-  console.log('Column "Supplier" selected.');
-
-  await expect(ui.genAIBtn).toBeEnabled();
-  await ui.genAIBtn.click();
-
-  await page.getByText('Choose a service type...').click();
-  await page.getByRole('option', { name: 'Extension', exact: true }).click();
-  await expect(page.getByText('Choose a service of the selected type...')).toBeEnabled();
-  await page.getByText('Choose a service of the selected type...').click();
-  await page.getByRole('option', { name: 'CH Matching - Private', exact: true }).click();
-  await expect(page.getByText('An LLM-based Open Opportunities company house matching service')).toBeVisible();
+  await genAIDialog(page, 'Supplier', 'Extension', 'CH Matching - Private');
   console.log('CH Matching - Private selected.');
-  await ui.confirmComponentBtn('dialog').click();
-  console.log('Extension in process.');
 
-  await expect(page.getByText('columns added')).toBeVisible({ timeout: 100000 });
-  console.log('Extension successfully.');
+  /**
+   * Configuration of CH Matching - Private extender
+   * * @param {import('@playwright/test').Page} page
+   * @param {string} description
+   * @param {string} country
+   */
+  await chMatchingConfig(
+    page,
+    [],
+  );
+  console.log('Table extended successfully with CH Matching - Privateextender.');
 });

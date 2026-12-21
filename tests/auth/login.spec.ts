@@ -1,51 +1,17 @@
-import { test, expect } from '@playwright/test';
-import { getComponents } from '../utils/components.utils';
+import { test } from '@playwright/test';
+import { login, loginChronos } from '../utils/setup.utils';
+import { TEST_CONFIG } from '../test.config';
 
 test('Authentication Local', async ({ page }) => {
-  const username = 'test';
-  const password = 'test';
-  const ui = getComponents(page);
-
-  //Landing page
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Get started' }).click();
-
-  //Sign in with credentials
-  const usernameField = page.locator('input[name="username"]');
-  const passwordField = page.locator('input[name="password"]');
-
-  await usernameField.fill(username);
-  await passwordField.fill(password);
-  await ui.confirmBtn.click();
-  //Dashboard
-  await expect(page).toHaveURL(/datasets/, { timeout: 10000 });
-  console.log('Login successful.');
-
-  const dashboardHeader = page.getByRole('heading', { name: 'Datasets' });
-  await expect(dashboardHeader).toBeVisible({ timeout: 10000 });
+  const { admin } = TEST_CONFIG;
+  test.skip(!admin.username || !admin.password, 'Please configure TEST_USERNAME and TEST_PASSWORD in .env');
+  await login(page);
+  console.log('Login successfully in local.');
 });
 
 test('Authentication Chronos', async ({ page }) => {
-  //Please provide your username and password
-  const username = 'USERNAME';
-  const password = 'PASSWORD';
-  const ui = getComponents(page);
-
-  //Landing page
-  await page.goto('http://vm.chronos.disco.unimib.it:3001/');
-  await page.getByRole('link', { name: 'Get started' }).click();
-
-  //Sign in with credentials
-  const usernameField = page.locator('input[name="username"]');
-  const passwordField = page.locator('input[name="password"]');
-
-  await usernameField.fill(username);
-  await passwordField.fill(password);
-  await ui.confirmBtn.click();
-  //Dashboard
-  await expect(page).toHaveURL(/datasets/, { timeout: 10000 });
-  console.log('Login successful.');
-
-  const dashboardHeader = page.getByRole('heading', { name: 'Datasets' });
-  await expect(dashboardHeader).toBeVisible();
+  const { chronos } = TEST_CONFIG;
+  test.skip(!chronos.username || !chronos.password, 'Please configure TEST_CHRONOS_USERNAME and TEST_CHRONOS_PASSWORD in .env');
+  await loginChronos(page);
+  console.log('Login successfully in chronos.');
 });

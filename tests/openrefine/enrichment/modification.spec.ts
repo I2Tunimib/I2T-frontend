@@ -1,15 +1,16 @@
 import { test, expect } from '@playwright/test';
+import { TEST_CONFIG } from '../../test.config';
+
+const { baseDirectory, urlOpenrefine } = TEST_CONFIG;
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('http://127.0.0.1:3333/#create-project');
-  //Upload file
+  test.skip(!baseDirectory || !urlOpenrefine, 'Please configure TEST_BASE_DIRECTORY and VITE_OPENREFINE_URL');
+  await page.goto(urlOpenrefine);
 });
 
 test('Modify Data Cleaning', async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dataCleaning_regex_columnsText.csv`;
+  const filePath = `${baseDirectory}/table_dataCleaning_regex_columnsText.csv`;
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -75,12 +76,11 @@ test('Modify Data Cleaning', async ({ page }) => {
   await page.getByRole('link', { name: 'To titlecase' }).click();
   await expect(page.locator('#notification').getByText('Text transform on 15 cells in')).toBeVisible();
   await expect(page.getByText('Puma').first()).toBeVisible();
+  console.log('Data Cleaning: Column modified successfully.');
 });
 
 test('Modify Regex', async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dataCleaning_regex_columnsText.csv`;
+  const filePath = `${baseDirectory}/table_dataCleaning_regex_columnsText.csv`;
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -101,12 +101,11 @@ test('Modify Regex', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Text transform on 15 cells in')).toBeVisible();
   await expect(page.getByText('48.64,9.45')).toBeVisible();
+  console.log('Regex: Column modified successfully.');
 });
 
 test('Modify Text to Rows', async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_textRows_textColumnsSingle.csv`;
+  const filePath = `${baseDirectory}/table_textRows_textColumnsSingle.csv`;
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -130,12 +129,11 @@ test('Modify Text to Rows', async ({ page }) => {
   await page.getByRole('link', { name: 'Common transforms' }).click();
   await page.getByRole('link', { name: 'Trim leading and trailing' }).click();
   await expect(page.locator('#notification').getByText('Text transform on 8 cells in')).toBeVisible();
+  console.log('Text to Rows: Column modified successfully.');
 });
 
 test('Modify Columns to Text', async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dataCleaning_regex_columnsText.csv`;
+  const filePath = `${baseDirectory}/table_dataCleaning_regex_columnsText.csv`;
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -153,12 +151,11 @@ test('Modify Columns to Text', async ({ page }) => {
   await expect(page.locator('#notification').getByText('Split 15 cell(s)')).toBeVisible();
   await expect(page.getByText('Match Location Coordinates 1', { exact: true })).toBeVisible({ timeout: 100000 });
   await expect(page.getByText('Match Location Coordinates 2', { exact: true })).toBeVisible({ timeout: 100000 });
+  console.log('Column to Text: Column modified successfully.');
 });
 
 test('Modify Text to Columns Single', async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_textRows_textColumnsSingle.csv`;
+  const filePath = `${baseDirectory}/table_textRows_textColumnsSingle.csv`;
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -210,12 +207,11 @@ test('Modify Text to Columns Single', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await page.locator('#notification').getByText('Create new column student fullname').click();
   await expect(page.getByText('student fullname', { exact: true })).toBeVisible();
+  console.log('Text to Columns: Column modified successfully.');
 });
 
 test('Modify Text to Columns Every', async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
+  const filePath = `${baseDirectory}/table_dateFormatter_textColumnsEvery.csv`;
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -237,6 +233,7 @@ test('Modify Text to Columns Every', async ({ page }) => {
   await expect(page.getByText('timeB 1', { exact: true })).toBeVisible();
   await expect(page.getByText('timeB 2', { exact: true })).toBeVisible();
   await expect(page.getByText('timeB 3', { exact: true })).toBeVisible();
+  console.log('Text to Columns: Column modified successfully.');
 });
 
 test('Modify Match Date column date', async ({ page }) => {
@@ -247,12 +244,11 @@ test('Modify Match Date column date', async ({ page }) => {
   await page.getByRole('link', { name: 'To date' }).click();
   await expect(page.locator('#notification').getByText('Text transform')).toBeVisible();
   await expect(page.getByText('+20171212-01-01T00:00:00Z')).toBeVisible();
+  console.log('Date Formatter: Column modified successfully.');
 });
 
 test('Modify Pseudoanonymization', async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
+  const filePath = `${baseDirectory}/table_sample.csv`;
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -272,4 +268,5 @@ test('Modify Pseudoanonymization', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'value.sha1()' })).toBeVisible();
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Text transform')).toBeVisible();
+  console.log('Pseudoanonymization: Column modified successfully.');
 });

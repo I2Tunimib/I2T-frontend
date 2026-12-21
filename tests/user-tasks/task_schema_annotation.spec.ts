@@ -10,17 +10,18 @@ import {
   addPropertyLiteral,
   checkPropsLiteral
 } from '../utils/column_header.utils';
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_sample.csv`;
 
 test.beforeEach(async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = '/Users/cyreneabjelina/Library/CloudStorage/GoogleDrive-c.abjelina@campus.unimib.it';
-  const filePath = `${baseDirectory}/Shared drives/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
-  const datasetName = 'Dataset_test';
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
   const tableName = 'table_task_3';
-
   await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -43,7 +44,7 @@ test('Schema Annotation & Graph Visualization', async ({ page, context }) => {
       false,
       undefined
     );
-    console.log('Column "Match Date" modified.');
+    console.log('Column modified successfully with Date Formatter modifier.');
   });
 
   await test.step('Schema Annotation', async () => {
@@ -68,7 +69,7 @@ test('Schema Annotation & Graph Visualization', async ({ page, context }) => {
     await columnDialog(page, 'Match Location');
     await addPropertyEntities(page, 'P17', 'country', 'wd', 'Match Country');
     await checkRole(page, 'Match Location', 'role-subject');
-    console.log('Addition of "country" property successful.');
+    console.log('"country" property added successfully.');
   });
 
   await test.step('Add point in time Property', async () => {
@@ -81,13 +82,13 @@ test('Schema Annotation & Graph Visualization', async ({ page, context }) => {
     await addPropertyLiteral(page, 'P585', 'point in time', 'wd', 'Match Date');
 
     await checkRole(page, 'Match Location', 'role-subject');
-    console.log('Addition of "point in time" property successful.');
+    console.log('"point in time" property added successfully.');
   });
 
   await test.step('Graph Visualization', async () => {
     test.setTimeout(120000);
     await saveTable(page);
-    console.log('Table saved.');
+    console.log('Table saved successfully.');
 
     await graphVisualization(page);
     console.log('Graph visualization opened.');

@@ -1,17 +1,18 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from "../test.config";
 
 test.beforeEach(async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
+  const { baseDirectory, datasetName } = TEST_CONFIG;
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
+  const filePath = `${baseDirectory}/table_fullTableAnnotation.json`;
   const tableName = 'table_columnHeader';
 
   await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -30,6 +31,7 @@ test('Edit right-click', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(arsenalCell).not.toBeVisible();
   await expect(editCell).toBeVisible();
+  console.log('Cell edited successfully.');
 });
 
 test('Reconcile row right-click', async ({ page }) => {
@@ -39,15 +41,17 @@ test('Reconcile row right-click', async ({ page }) => {
   await arsenalCell.click({ button: 'right' });
   await ui.reconcileCellBtn.click();
   await expect(page.getByRole('heading', { name: 'Reconciliation' })).toBeVisible();
+  console.log('Reconciliation dialog opened successfully.');
 });
 
-test('Manage Metadat row  right-click', async ({ page }) => {
+test('Manage Metadata row right-click', async ({ page }) => {
   const arsenalCell = page.getByRole('gridcell', { name: 'Arsenal' });
   const ui = getComponents(page);
 
   await arsenalCell.click({ button: 'right' });
   await ui.manageMetaBtn.click();
   await expect(page.getByRole('heading', { name: 'Arsenal' })).toBeVisible();
+  console.log('Metadata dialog opened successfully.');
 });
 
 test('Delete row right-click', async ({ page }) => {
@@ -57,6 +61,7 @@ test('Delete row right-click', async ({ page }) => {
   await arsenalCell.click({ button: 'right' });
   await ui.deleteRowBtn.click();
   await expect(arsenalCell).not.toBeVisible();
+  console.log('Row deleted successfully.');
 });
 
 test('Delete column right-click', async ({ page }) => {
@@ -67,9 +72,9 @@ test('Delete column right-click', async ({ page }) => {
   await arsenalCell.click({ button: 'right' });
   await ui.deleteBtn.click();
   await expect(columnFootball).not.toBeVisible();
-  console.log('Column deleted.');
 
   await ui.visibilityBtn.click();
   await expect(page.getByRole('menu')).toBeVisible();
   await expect(columnFootball).not.toBeVisible();
+  console.log('Column deleted successfully.');
 });

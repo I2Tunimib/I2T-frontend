@@ -1,18 +1,19 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { addMetadata, confirmPropagate, metadataDialog, selectMetadata } from "../utils/reconciliation.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName } = TEST_CONFIG;
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(120000);
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_entityRevision.json`;
-  const datasetName = 'Dataset_test';
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
+  const filePath = `${baseDirectory}/table_entityRevision.json`;
   const tableName = 'table_entityRevision';
 
   await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -25,10 +26,10 @@ test('Entity Matching Revision - Selection', async ({ page }) => {
 
   await selectMetadata(page, 'Liverpool', ['association football club'], 'wd', 'Q1130849', 'association football club in Liverpool, England');
   await confirmPropagate(page, 'Liverpool');
-  console.log('"Liverpool" cell rconciled.');
+  console.log('Cell reconciled successfully by selection.');
 });
 
-test('Entity Matching Revision - Search', async ({ page, context }) => {
+test('Entity Matching Revision - Addition', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await metadataDialog(page, 'Arsenal');
   console.log('Manage Metadata for "Arsenal" Cell opened.');
@@ -37,5 +38,5 @@ test('Entity Matching Revision - Search', async ({ page, context }) => {
   console.log('Correct metadata added.');
 
   await confirmPropagate(page, 'Arsenal');
-  console.log('"Arsenal" cell reconciled.');
+  console.log('Cell reconciled successfully by addition.');
 });

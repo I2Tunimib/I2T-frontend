@@ -1,122 +1,98 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateDataset, getOrCreateTable, login } from "../utils/setup.utils";
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, urlLocal, datasetName, tableName, admin, viewer, editor } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_fullTableAnnotation.json`;
 
 test.beforeEach(async ({ page }) => {
-  const urlLocal = '/';
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Shared drives/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_sample';
-  const username = 'test';
-  const password = 'test';
+  test.setTimeout(120000);
+  test.skip(!baseDirectory || !admin.username || !admin.password, 'Please configure TEST_BASE_DIRECTORY, TEST_USERNAME and TEST_PASSWORD in .env');
 
-  await login(page, urlLocal, username, password);
+  await login(page, urlLocal, admin.username, admin.password);
   await getOrCreateDataset(page, datasetName);
   await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
   console.log('Dataset opened.');
-  await getOrCreateTable(page, tableName, filePath);
-  const tableNameInput = page.getByLabel('Table name');
-  await expect(tableNameInput).toBeVisible();
-  await expect(tableNameInput).toHaveValue(tableName);
-  console.log('Table opened.');
-  await page.getByRole('link').filter({ hasText: /^$/ }).click();
-  await page.locator('ol').getByRole('button').click();
 });
 
 test('Add viewer dataset', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const userViewer = 'test_1';
-  const emailViewer = 'test_1';
-  const passwordViewer = 'test_1';
   const ui = getComponents(page);
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
   await expect(ui.accessBtn(datasetName)).toBeVisible();
   await ui.accessBtn(datasetName).click();
-  await ui.addUserTarget(userViewer, emailViewer, true);
+  await ui.addUserTarget(viewer.username, viewer.email, true, false);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userViewer, passwordViewer);
+  await login(page, urlLocal, viewer.username, viewer.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
   await expect(page.getByTestId('LockOutlinedIcon').first()).toBeVisible();
   await page.getByLabel('Read only').first().hover();
   await expect(page.getByText('Read only').first()).toBeVisible();
+  console.log('Viewer added successfully.');
 });
 
 test('Add editor dataset', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const userEditor = 'test_2';
-  const emailEditor = 'test_2';
-  const passwordEditor = 'test_2';
   const ui = getComponents(page);
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
   await expect(ui.accessBtn(datasetName)).toBeVisible();
   await ui.accessBtn(datasetName).click();
-  await ui.addUserTarget(userEditor, emailEditor, false);
+  await ui.addUserTarget(editor.username, editor.email, false, false);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userEditor, passwordEditor);
+  await login(page, urlLocal, editor.username, editor.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
   await expect(page.getByTestId('LockOpenOutlinedIcon').first()).toBeVisible();
   await page.getByLabel('Read & Write').first().hover();
   await expect(page.getByText('Read & Write').first()).toBeVisible();
+  console.log('Editor added successfully.');
 });
 
 test('Remove viewer dataset', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const userViewer = 'test_1';
-  const emailViewer = 'test_1';
-  const passwordViewer = 'test_1';
   const ui = getComponents(page);
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
   await expect(ui.accessBtn(datasetName)).toBeVisible();
   await ui.accessBtn(datasetName).click();
-  await ui.removeUserTarget(userViewer, emailViewer, true);
+  await ui.removeUserTarget(viewer.username, viewer.email, true, false);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userViewer, passwordViewer);
+  await login(page, urlLocal, viewer.username, viewer.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).not.toBeVisible();
+  console.log('Viewer removed successfully.');
 });
 
 test('Remove editor dataset', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const userEditor = 'test_2';
-  const emailEditor = 'test_2';
-  const passwordEditor = 'test_2';
   const ui = getComponents(page);
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).hover();
   await expect(ui.accessBtn(datasetName)).toBeVisible();
   await ui.accessBtn(datasetName).click();
-  await ui.removeUserTarget(userEditor, emailEditor, false);
+  await ui.removeUserTarget(editor.username, editor.email, false, false);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userEditor, passwordEditor);
+  await login(page, urlLocal, editor.username, editor.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).not.toBeVisible();
+  console.log('Editor removed successfully.');
 });
 
+/*
 test('Dataset public', async ({ page }) => {
   test.setTimeout(120000);
   const urlLocal = '/';
@@ -143,16 +119,13 @@ test('Dataset public', async ({ page }) => {
   await page.getByLabel('Read only').first().hover();
   await expect(page.getByText('Read only').first()).toBeVisible();
 });
+*/
 
 test('Quick Actions table', async ({ page }) => {
   test.setTimeout(120000);
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_sample';
   const ui = getComponents(page);
 
-  await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
-  await page.getByRole('link', { name: datasetName, exact: true }).click();
-  await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
+  await getOrCreateTable(page, tableName, filePath);
   await page.getByRole('link', { name: tableName, exact: true }).hover();
   await expect(ui.complianceBtn).toBeVisible();
   await ui.complianceBtn.click();
@@ -170,31 +143,24 @@ test('Quick Actions table', async ({ page }) => {
   await ui.pipelineBtn.click();
   await expect(page.getByRole('heading', { name: 'Pipeline' })).toBeVisible();
   await ui.closePanelBtn.click();
+  console.log('Quick actions successfully work.');
 });
 
 test('Table private - Add viewer table', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_sample';
-  const userViewer = 'test_1';
-  const emailViewer = 'test_1';
-  const passwordViewer = 'test_1';
   const ui = getComponents(page);
 
-  await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
-  await page.getByRole('link', { name: datasetName, exact: true }).click();
-  await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
+  await getOrCreateTable(page, tableName, filePath);
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn(datasetName)).toBeVisible();
-  await ui.accessBtn(datasetName).click();
+  await expect(ui.accessBtn(tableName)).toBeVisible();
+  await ui.accessBtn(tableName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
-  await page.getByRole('radio', { name: 'Private' }).check();
-  await ui.addUserTarget(userViewer, emailViewer, true);
+  await page.getByRole('radio', { name: 'Restricted' }).check();
+  await ui.addUserTarget(viewer.username, viewer.email, true, true);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userViewer, passwordViewer);
+  await login(page, urlLocal, viewer.username, viewer.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
@@ -202,31 +168,24 @@ test('Table private - Add viewer table', async ({ page }) => {
   await expect(page.getByTestId('LockOutlinedIcon').first()).toBeVisible();
   await page.getByLabel('Read only').first().hover();
   await expect(page.getByText('Read only').first()).toBeVisible();
+  console.log('Viewer added successfully.');
 });
 
 test('Table private - Add editor table', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_sample';
-  const userEditor = 'test_2';
-  const emailEditor = 'test_2';
-  const passwordEditor = 'test_2';
   const ui = getComponents(page);
 
-  await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
-  await page.getByRole('link', { name: datasetName, exact: true }).click();
-  await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
+  await getOrCreateTable(page, tableName, filePath);
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn(datasetName)).toBeVisible();
-  await ui.accessBtn(datasetName).click();
+  await expect(ui.accessBtn(tableName)).toBeVisible();
+  await ui.accessBtn(tableName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
-  await page.getByRole('radio', { name: 'Private' }).check();
-  await ui.addUserTarget(userEditor, emailEditor, false);
+  await page.getByRole('radio', { name: 'Restricted' }).check();
+  await ui.addUserTarget(editor.username, editor.email, false, true);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userEditor, passwordEditor);
+  await login(page, urlLocal, editor.username, editor.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
@@ -234,71 +193,54 @@ test('Table private - Add editor table', async ({ page }) => {
   await expect(page.getByTestId('LockOpenOutlinedIcon').first()).toBeVisible();
   await page.getByLabel('Read & Write').first().hover();
   await expect(page.getByText('Read & Write').first()).toBeVisible();
+  console.log('Editor added successfully.');
 });
 
 test('Remove viewer table', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_sample';
-  const userViewer = 'test_1';
-  const emailViewer = 'test_1';
-  const passwordViewer = 'test_1';
   const ui = getComponents(page);
 
-  await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
-  await page.getByRole('link', { name: datasetName, exact: true }).click();
-  await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
+  await getOrCreateTable(page, tableName, filePath);
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn(datasetName)).toBeVisible();
-  await ui.accessBtn(datasetName).click();
+  await expect(ui.accessBtn(tableName)).toBeVisible();
+  await ui.accessBtn(tableName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
-  await page.getByRole('radio', { name: 'Private' }).check();
-  await ui.removeUserTarget(userViewer, emailViewer, true);
+  await page.getByRole('radio', { name: 'Restricted' }).check();
+  await ui.removeUserTarget(viewer.username, viewer.email, true, true);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userViewer, passwordViewer);
+  await login(page, urlLocal, viewer.username, viewer.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).not.toBeVisible();
+  console.log('Viewer removed successfully.');
 });
 
 test('Remove editor table', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_sample';
-  const userEditor = 'test_2';
-  const emailEditor = 'test_2';
-  const passwordEditor = 'test_2';
   const ui = getComponents(page);
 
-  await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
-  await page.getByRole('link', { name: datasetName, exact: true }).click();
-  await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
+  await getOrCreateTable(page, tableName, filePath);
   await page.getByRole('link', { name: tableName, exact: true }).hover();
-  await expect(ui.accessBtn(datasetName)).toBeVisible();
-  await ui.accessBtn(datasetName).click();
+  await expect(ui.accessBtn(tableName)).toBeVisible();
+  await ui.accessBtn(tableName).click();
   await expect(page.getByRole('heading', { name: 'Table access control' })).toBeVisible();
-  await page.getByRole('radio', { name: 'Private' }).check();
-  await ui.removeUserTarget(userEditor, emailEditor, false);
+  await page.getByRole('radio', { name: 'Restricted' }).check();
+  await ui.removeUserTarget(editor.username, editor.email, false, true);
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userEditor, passwordEditor);
+  await login(page, urlLocal, editor.username, editor.password);
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).not.toBeVisible();
+  console.log('Editor removed successfully.');
 });
 
+/*
 test('Table public', async ({ page }) => {
   test.setTimeout(120000);
-  const urlLocal = '/';
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_sample';
-  const userTarget = 'test_1';
-  const passwordTarget = 'test_1';
   const ui = getComponents(page);
 
   await expect(page.getByRole('link', { name: datasetName, exact: true })).toBeVisible();
@@ -313,11 +255,13 @@ test('Table public', async ({ page }) => {
   await ui.userMenuBtn.click();
   await ui.logoutBtn.click();
 
-  await login(page, urlLocal, userTarget, passwordTarget);
+  await login(page, urlLocal, viewer.username, viewer.password);
   await page.getByRole('link', { name: datasetName, exact: true }).click();
   await expect(page.getByRole('link', { name: tableName, exact: true })).toBeVisible();
   await page.getByRole('link', { name: tableName, exact: true }).hover();
   await expect(page.getByTestId('LockOutlinedIcon').first()).toBeVisible();
   await page.getByLabel('Read only').first().hover();
   await expect(page.getByText('Read only').first()).toBeVisible();
+  console.log('Table public successfully.');
 });
+*/

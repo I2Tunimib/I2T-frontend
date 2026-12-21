@@ -1,17 +1,20 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName } = TEST_CONFIG;
+const filePath = `${baseDirectory}/Shared drives/SemT project (shared)/Test_Tables/Test interface/table_compliance.csv`;
 
 test.beforeEach(async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_compliance.csv`;
-  const datasetName = 'Dataset_test';
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
+
   const tableName = 'table_compliance';
 
   await openTestDataset(page, datasetName);
-  console.log('Dataset "Dataset_test" opened.');
+  console.log(`Dataset "${datasetName}" opened.`);
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -77,4 +80,5 @@ test('Compliance', async ({ page, context }) => {
   await expect(groupYearBadge).toBeVisible();
   await expect(districtBadge).toBeVisible();
   await expect(permanentAddressBadge).toBeVisible();
+  console.log('GDPR Compliance checked successfully.');
 });

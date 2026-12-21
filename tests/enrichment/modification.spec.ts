@@ -11,22 +11,28 @@ import {
   pseudoanonymizationConfig,
   coordsTruncationConfig
 } from "../utils/modification.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName, urlChronos, chronos } = TEST_CONFIG;
+
+const dataCleaningRegexPath = `${baseDirectory}/table_dataCleaning_regex_columnsText.csv`;
+const inTableLinkingPath = `${baseDirectory}/table_inTableLinking.json`;
+const textRowsSinglePath = `${baseDirectory}/table_textRows_textColumnsSingle.csv`;
+const dateFormatterEveryPath = `${baseDirectory}/table_dateFormatter_textColumnsEvery.csv`;
+const sampleCsvPath = `${baseDirectory}/table_sample.csv`;
 
 test.describe('Test in local', () => {
   test.beforeEach(async ({ page }) => {
-    const datasetName = 'Dataset_test';
-
+    test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
     await openTestDataset(page, datasetName);
-    console.log('Dataset "Dataset_test" opened.');
+    console.log(`Dataset "${datasetName}" opened.`);
   });
 
   test('Modify Data Cleaning', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dataCleaning_regex_columnsText.csv`;
     const tableName = 'table_dataCleaning_regex_columnsText';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dataCleaningRegexPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -88,11 +94,9 @@ test.describe('Test in local', () => {
 
   test('Modify Coordinate Truncation', async ({ page, context }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_inTableLinking.json`;
     const tableName = 'table_coordsTruncation';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, inTableLinkingPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -108,16 +112,14 @@ test.describe('Test in local', () => {
      * @param {string} decimal
      */
     await coordsTruncationConfig(page, '2');
-    console.log('Truncation successfully.');
+    console.log('Column modified successfully with Coordinate Truncation modifier.');
   });
 
   test('Modify Regex', async ({ page, context }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dataCleaning_regex_columnsText.csv`;
     const tableName = 'table_dataCleaning_regex_columnsText';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dataCleaningRegexPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -139,16 +141,14 @@ test.describe('Test in local', () => {
      * @param {boolean} newColumn
      */
     await regexConfig(page, 'Extract all matches', '\\d+\\.\\d{1,2}', 'g', undefined, undefined, undefined, false);
-    console.log('Regex successfully.');
+    console.log('Column modified successfully with Regular Expression modifier.');
   });
 
   test('Modify Text to Rows & Check Error Sep', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_textRows_textColumnsSingle.csv`;
     const tableName = 'table_textRows_textColumnsSingle';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, textRowsSinglePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -170,16 +170,14 @@ test.describe('Test in local', () => {
     await textRowsConfig(page, ',');
     await expect(page.getByText('rows added')).toBeVisible();
     await expect(page.getByText('Gabriele Maggi 886197', { exact: true })).toBeVisible();
-    console.log('Text to rows successfully.');
+    console.log('Column modified successfully with Text to rows modifier.');
   });
 
   test('Modify Text to Columns - single, rename - Error', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_textRows_textColumnsSingle.csv`;
     const tableName = 'table_textRows_textColumnsSingle';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, textRowsSinglePath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -192,7 +190,7 @@ test.describe('Test in local', () => {
     await textRowsConfig(page, ',');
     await expect(page.getByText('rows added')).toBeVisible();
     await expect(page.getByText('Gabriele Maggi 886197', { exact: true })).toBeVisible();
-    console.log('Text to rows successfully.');
+    console.log('Column modified successfully with Text to rows modifier.');
 
     await modificationDialog(page, 'Group member', 'Text to columns / Columns to text');
     console.log('Text to columns / Columns to text selected.');
@@ -216,7 +214,7 @@ test.describe('Test in local', () => {
       [],
       'Fullname, Student ID',
     );
-    console.log('Text to columns successfully.');
+    console.log('Column modified successfully with Text to columns modifier.');
 
     await expect(page.getByText('Gabriele Maggi', { exact: true })).toBeVisible();
     await modificationDialog(page, 'Group member', 'Text to columns / Columns to text');
@@ -242,16 +240,14 @@ test.describe('Test in local', () => {
       [],
       undefined,
     );
-    console.log('Text to columns successfully.');
+    console.log('Column modified successfully with Text to columns modifier.');
   });
 
   test('Modify Text to Columns - every, default', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -270,16 +266,14 @@ test.describe('Test in local', () => {
       [],
       undefined,
     );
-    console.log('Text to columns successfully.');
+    console.log('Column modified successfully with Text to columns modifier.');
   });
 
   test('Modify Columns to text - additional, default', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dataCleaning_regex_columnsText.csv`;
     const tableName = 'table_dataCleaning_regex_columnsText';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dataCleaningRegexPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -297,16 +291,14 @@ test.describe('Test in local', () => {
       ['Match Country'],
       undefined,
     );
-    console.log('Columns to text successfully.');
+    console.log('Column modified successfully with Column to text modifier.');
   });
 
   test('Modify Date Formatter - Error', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -314,16 +306,14 @@ test.describe('Test in local', () => {
 
     await modificationDialog(page, 'strings', 'Date Formatter');
     await dateFormatterConfig(page, 'strings', undefined, undefined, false, undefined, false, undefined);
-    console.log('Error detected: "strings" does not contain date/time values.');
+    console.log('Error detected successfully in Date Formatter: "strings" does not contain date/time values.');
   });
 
   test('Modify Date Formatter - Split', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -347,16 +337,14 @@ test.describe('Test in local', () => {
       'ISO 8601',
       'Hour and minutes (yyyy-MM-dd\'T\'HH:mm)', true, undefined, false, undefined
     );
-    console.log('Date Formatter successfully.');
+    console.log('Column modified successfully with Date Formatter modifier.');
   });
 
   test('Modify Date Formatter - Join - dates', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -373,16 +361,14 @@ test.describe('Test in local', () => {
       true,
       '--'
       );
-    console.log('Date Formatter successfully.');
+    console.log('Column modified successfully with Date Formatter modifier.');
   });
 
   test('Modify Date Formatter - Join - times', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -399,16 +385,14 @@ test.describe('Test in local', () => {
       true,
       '-'
     );
-    console.log('Date Formatter successfully.');
+    console.log('Column modified successfully with Date Formatter modifier.');
   });
 
   test('Modify Date Formatter - Join - datetime', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -425,16 +409,14 @@ test.describe('Test in local', () => {
       true,
       undefined,
     );
-    console.log('Date Formatter successfully.');
+    console.log('Column modified successfully with Date Formatter modifier.');
   });
 
   test('Modify Date Formatter - date', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -451,16 +433,14 @@ test.describe('Test in local', () => {
       true,
       undefined,
     );
-    console.log('Date Formatter successfully.');
+    console.log('Column modified successfully with Date Formatter modifier.');
   });
 
   test('Modify Date Formatter - time', async ({ page }) => {
     test.setTimeout(120000);
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_dateFormatter_textColumnsEvery.csv`;
     const tableName = 'table_dateFormatter_textColumnsEvery';
-    await getOrCreateTable(page, tableName, filePath);
+    await getOrCreateTable(page, tableName, dateFormatterEveryPath);
+    await page.getByRole('link', { name: tableName }).click();
     const tableNameInput = page.getByLabel('Table name');
     await expect(tableNameInput).toBeVisible();
     await expect(tableNameInput).toHaveValue(tableName);
@@ -477,28 +457,24 @@ test.describe('Test in local', () => {
       false,
       undefined,
     );
-    console.log('Date Formatter successfully.');
+    console.log('Column modified successfully with Date Formatter modifier.');
   });
 });
 
 test('Modify Pseudoanonymization - default', async ({ page }) => {
   test.setTimeout(120000);
-  const urlChronos = 'http://vm.chronos.disco.unimib.it:3001/';
-  const datasetName = 'Evaluation';
+  test.skip(!baseDirectory || !chronos.username || !chronos.password, 'Please configure TEST_BASE_DIRECTORY and Chronos credentials in .env');
+
+  const evalDatasetName = 'Evaluation';
   const tableName = 'table_sample';
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
-  //Please provide your username and password
-  const username = 'USERNAME';
-  const password = 'PASSWORD';
 
-  await login(page, urlChronos, username, password);
-  await getOrCreateDataset(page, datasetName);
-  await expect(page.getByRole('heading', { name: datasetName })).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
+  await login(page, urlChronos, chronos.username, chronos.password);
+  await getOrCreateDataset(page, evalDatasetName);
+  await expect(page.getByRole('heading', { name: evalDatasetName })).toBeVisible();
+  console.log(`Dataset "${evalDatasetName}" opened.`);
 
-  await getOrCreateTable(page, tableName, filePath);
+  await getOrCreateTable(page, tableName, sampleCsvPath);
+  await page.getByRole('link', { name: tableName }).click();
   await expect(page.getByRole('textbox').first()).toBeVisible();
   console.log('Table opened.');
 
@@ -512,26 +488,23 @@ test('Modify Pseudoanonymization - default', async ({ page }) => {
    * @param {string} newColumnName
    */
   await pseudoanonymizationConfig(page, 'Manager', false, false, undefined);
+  console.log('Column modified successfully with Pseudoanonymization modifier.');
 });
 
 test('Modify Pseudoanonymization - deanonymize, rename', async ({ page }) => {
   test.setTimeout(120000);
-  const urlChronos = 'http://vm.chronos.disco.unimib.it:3001/';
-  const datasetName = 'Evaluation';
+  test.skip(!baseDirectory || !chronos.username || !chronos.password, 'Please configure TEST_BASE_DIRECTORY and Chronos credentials in .env');
+
+  const evalDatasetName = 'Evaluation';
   const tableName = 'table_sample';
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
-  //Please provide your username and password
-  const username = 'USERNAME';
-  const password = 'PASSWORD';
 
-  await login(page, urlChronos, username, password);
-  await getOrCreateDataset(page, datasetName);
+  await login(page, urlChronos, chronos.username, chronos.password);
+  await getOrCreateDataset(page, evalDatasetName);
   await expect(page.getByRole('textbox').first()).toBeVisible();
-  console.log('Dataset "Dataset_test" opened.');
+  console.log(`Dataset "${evalDatasetName}" opened.`);
 
-  await getOrCreateTable(page, tableName, filePath);
+  await getOrCreateTable(page, tableName, sampleCsvPath);
+  await page.getByRole('link', { name: tableName }).click();
   await expect(page.getByRole('textbox').first()).toBeVisible();
   console.log('Table opened.');
 
@@ -540,4 +513,5 @@ test('Modify Pseudoanonymization - deanonymize, rename', async ({ page }) => {
 
   await modificationDialogChronos(page, 'Manager', 'Pseudoanonymization');
   await pseudoanonymizationConfig(page, 'Manager', true, true, 'Manager names');
+  console.log('Column modified successfully with Pseudoanonymization modifier.');
 });

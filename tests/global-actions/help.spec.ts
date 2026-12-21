@@ -1,17 +1,19 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_fullTableAnnotation.json`;
 
 test.beforeEach(async ({ page }) => {
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_fullTableAnnotation.json`;
-  const datasetName = 'Dataset_test';
-  const tableName = 'table_help';
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
 
+  const tableName = 'table_help';
   await openTestDataset(page, datasetName);
   console.log('Dataset "Dataset_test" opened.');
   await getOrCreateTable(page, tableName, filePath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -32,7 +34,7 @@ test('Video Introduction', async ({ page }) => {
   const pageYoutube = await pageYoutubePromise;
   await expect(pageYoutube.locator('video')).toBeVisible({ timeout: 10000 });
   await expect(pageYoutube.getByRole('link', { name: 'YouTube Home' })).toBeVisible({ timeout: 10000 });
-  console.log('Video opened.');
+  console.log('Video opened successfully.');
 });
 
 test('Tutorial', async ({ page }) => {
@@ -302,7 +304,7 @@ test('Discover Services', async ({ page }) => {
   await ui.doneBtn.click();
   await expect(helpDialog).toBeVisible();
   await helpDialog.press('Escape');
-  console.log('Discover Services checked.');
+  console.log('Discover Services tutorial checked.');
 
   //Back to Table View
   await expect(tableNameInput).toBeVisible();
@@ -332,7 +334,7 @@ test('Compliance Link', async ({ page }) => {
   //Open Compliance in Discover
   await page.getByRole('button', { name: 'open-compliance-discover' }).click();
   await expect(page.getByRole('heading', { name: 'GDPR' })).toBeVisible();
-  console.log('Compliance checked in discover.');
+  console.log('Compliance link checked in discover.');
 
   //Back to Compliance Dialog
   await page.getByRole('dialog').press('Escape');
@@ -358,7 +360,7 @@ test('Automatic Annotation Link', async ({ page }) => {
   //Open Automatic Annotation in Tutorial
   await page.getByRole('button', { name: 'open-automatic-annotation-tutorial' }).click();
   await expect(page.getByRole('heading', { name: 'Automatic Annotation' })).toBeVisible();
-  console.log('Automatic Annotation checked in tutorial.');
+  console.log('Automatic Annotation link checked in tutorial.');
 
   //Back to Automatic Annotation Dialog
   await page.getByRole('dialog').press('Escape');
@@ -384,7 +386,7 @@ test('Export Link', async ({ page }) => {
   //Open Export in Tutorial
   await page.getByRole('button', { name: 'open-export-tutorial' }).click();
   await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
-  console.log('Export checked in tutorial.');
+  console.log('Export link checked in tutorial.');
 
   //Back to Export Dialog
   await page.getByRole('dialog').press('Escape');
@@ -418,7 +420,7 @@ test('Modify Link', async ({ page }) => {
   //Open Modification in Tutorial
   await page.getByRole('button', { name: 'open-modification-tutorial' }).click();
   await expect(modificationHeading).toBeVisible();
-  console.log('Modification checked in tutorial.');
+  console.log('Modification link checked in tutorial.');
 
   //Back to Modification Dialog
   await page.getByRole('dialog').press('Escape');
@@ -427,7 +429,7 @@ test('Modify Link', async ({ page }) => {
   //Open Modification in Discover
   await page.getByRole('button', { name: 'open-modification-discover' }).click();
   await expect(page.getByRole('heading', { name: 'Data Cleaning' })).toBeVisible();
-  console.log('Modification checked in discover.');
+  console.log('Modification link checked in discover.');
 
   //Back to Modification Dialog
   await page.getByRole('dialog').press('Escape');
@@ -461,7 +463,7 @@ test('Reconcile Link', async ({ page }) => {
   //Open Reconciliation in Tutorial
   await page.getByRole('button', { name: 'open-reconciliation-tutorial' }).click();
   await expect(page.getByRole('heading', { name: 'Introduction' })).toBeVisible();
-  console.log('Reconciliation checked in tutorial.');
+  console.log('Reconciliation link checked in tutorial.');
 
   //Back to Reconciliation Dialog
   await page.getByRole('dialog').press('Escape');
@@ -470,7 +472,7 @@ test('Reconcile Link', async ({ page }) => {
   //Open Reconciliation in Discover
   await page.getByRole('button', { name: 'open-reconciliation-discover' }).click();
   await expect(page.getByRole('heading', { name: 'Geocoding: Geo Coordinates (GeoNames)' })).toBeVisible();
-  console.log('Reconciliation checked in discover.');
+  console.log('Reconciliation link checked in discover.');
 
   //Back to Reconciliation Dialog
   await page.getByRole('dialog').press('Escape');
@@ -504,7 +506,7 @@ test('Extend Link', async ({ page }) => {
   //Open Extension in Tutorial
   await page.getByRole('button', { name: 'open-extension-tutorial' }).click();
   await expect(extensionHeading).toBeVisible();
-  console.log('Extension checked in tutorial.');
+  console.log('Extension link checked in tutorial.');
 
   //Back to Extension Dialog
   await page.getByRole('dialog').press('Escape');
@@ -513,7 +515,7 @@ test('Extend Link', async ({ page }) => {
   //Open Extension in Discover
   await page.getByRole('button', { name: 'open-extension-discover' }).click();
   await expect(page.getByRole('heading', { name: 'Annotation properties' })).toBeVisible();
-  console.log('Extension checked in discover.');
+  console.log('Extension link checked in discover.');
 
   //Back to Extension Dialog
   await page.getByRole('dialog').press('Escape');
@@ -547,7 +549,7 @@ test('Gen AI Link', async ({ page }) => {
   //Open GenAI in Tutorial
   await page.getByRole('button', { name: 'open-genAI-tutorial' }).click();
   await expect(page.getByRole('heading', { name: 'Generative AI' })).toBeVisible();
-  console.log('GenAI checked in tutorial.');
+  console.log('GenAI link checked in tutorial.');
 
   //Back to GenAI Dialog
   await page.getByRole('dialog').press('Escape');
@@ -556,7 +558,7 @@ test('Gen AI Link', async ({ page }) => {
   //Open GenAI in Discover
   await page.getByRole('button', { name: 'open-genAI-discover' }).click();
   await expect(page.getByRole('heading', { name: 'Custom (LLM Modifier)' })).toBeVisible();
-  console.log('GenAI checked in discover.');
+  console.log('GenAI link checked in discover.');
 
   //Back to GenAI Dialog
   await page.getByRole('dialog').press('Escape');
@@ -581,6 +583,7 @@ test('Metadata Cell Link', async ({ page }) => {
   //Open Metadata in Tutorial
   await page.getByRole('button', { name: 'open-metadata-tutorial' }).click();
   await expect(page.getByRole('heading', { name: 'Single Cell Entity Matching Revision' })).toBeVisible();
+  console.log('Metadata Cell link checked in discover.');
 
   //Back to Metadata Dialog
   await page.getByRole('dialog').press('Escape');
@@ -612,6 +615,7 @@ test('Refinement Link', async ({ page }) => {
   //Open Refinement in Tutorial
   await page.getByRole('button', { name: 'open-refinement-tutorial' }).click();
   await expect(page.getByRole('heading', { name: 'Group of Cells Refinement' })).toBeVisible();
+  console.log('Refinement link checked in tutorial.');
 
   //Back to Refinement Dialog
   await page.getByRole('dialog').press('Escape');
@@ -652,6 +656,7 @@ test('Graph Visualization', async ({ page }) => {
   //Back to Graph View
   await expect(graphHeading).toBeVisible();
   await page.getByRole('dialog').press('Escape');
+  console.log('Graph Visualization tutorial checked.');
 
   //Back to Table View
   await expect(tableNameInput).toBeVisible();

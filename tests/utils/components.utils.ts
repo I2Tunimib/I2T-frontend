@@ -98,7 +98,7 @@ export const getComponents = (page) => ({
   linkLabelBtn: (celLabel: string, number: number) => page.getByRole('row', { name: `${celLabel} (${number}) 👇` }).getByRole('link'),
   accessBtn: (datasetName: string) => (page.getByRole('row').filter({ has: page.getByRole('link', { name: datasetName, exact: true }) })).getByRole('button', { name: "Access" }),
 
-  addUserTarget: async (userTarget: string, emailTarget: string, isViewer: boolean) => {
+  addUserTarget: async (userTarget: string, emailTarget: string, isViewer: boolean, isTable: boolean) => {
     const ui = getComponents(page);
 
     await expect(page.getByRole('combobox', { name: 'Search username or email' })).toBeVisible();
@@ -111,22 +111,22 @@ export const getComponents = (page) => ({
       await page.locator('select').selectOption('editor');
     }
     await ui.addBtn.click();
-    await expect(page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (2)` })).toBeVisible();
-    await page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (2)` }).click();
+    await expect(page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (${isTable ? "1" : "2"})` })).toBeVisible();
+    await page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (${isTable ? "1" : "2"})` }).click();
     await expect(page.getByText(`${userTarget} (${emailTarget})`)).toBeVisible();
     await ui.closeBtn.click();
   },
-  removeUserTarget: async (userTarget: string, emailTarget: string, isViewer: boolean) => {
+  removeUserTarget: async (userTarget: string, emailTarget: string, isViewer: boolean, isTable: boolean) => {
     const ui = getComponents(page);
 
-    await expect(page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (2)` })).toBeVisible();
-    await page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (2)` }).click();
+    await expect(page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (${isTable ? "1" : "2"})` })).toBeVisible();
+    await page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (${isTable ? "1" : "2"})` }).click();
     await expect(page.getByText(`${userTarget} (${emailTarget})`)).toBeVisible();
     const regionCancelBtn = page.getByRole('list').getByRole('button').first();
     await regionCancelBtn.scrollIntoViewIfNeeded();
     await expect(regionCancelBtn).toBeVisible();
     await regionCancelBtn.click();
-    await expect(page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (1)` })).toBeVisible();
+    await expect(page.getByRole('button', { name: `${isViewer ? "Viewers" : "Editors"} (${isTable ? "0" : "1"})` })).toBeVisible();
     await ui.closeBtn.click();
   },
   pinColumn: async (columnName: string, rightClick: boolean) => {

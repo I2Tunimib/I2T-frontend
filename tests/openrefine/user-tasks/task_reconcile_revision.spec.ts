@@ -1,17 +1,20 @@
 import { test, expect } from '@playwright/test';
 import { checkOrAddService } from "../../utils/setup.utils";
+import { TEST_CONFIG } from '../../test.config';
+
+const { baseDirectory, urlOpenrefine } = TEST_CONFIG;
+const filePath = `${baseDirectory}/table_user_task.csv`;
 
 test('Reconcile and Revision', async ({ page }) => {
   test.setTimeout(1000000);
   await page.evaluate(() => {
     document.body.style.zoom = "0.75";
   });
+  test.skip(!baseDirectory || !urlOpenrefine, 'Please configure TEST_BASE_DIRECTORY and urlOpenrefine');
+  await page.goto(urlOpenrefine);
+
   //Upload file
   await test.step('Upload file', async () => {
-    await page.goto('http://127.0.0.1:3333/#create-project');
-    // Please provide your local base directory path below
-    const baseDirectory = 'FILE_PATH';
-    const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_user_task.csv`;
     await page.getByRole('button', { name: 'Choose File' }).click();
     await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
     await page.getByRole('button', { name: 'Next »' }).click();
@@ -49,6 +52,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.getByText('team captain(P634)edit')).toBeVisible();
     await page.getByRole('button', { name: 'Start reconciling...' }).click();
     await expect(page.getByText('includematched15')).toBeVisible({ timeout: 100000 });
+    console.log('Column reconciled successfully.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Arsenal
@@ -63,6 +67,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match item Arsenal F.C. (')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Arsenal F.C.' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by addition.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Bournemouth
@@ -76,6 +81,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match Bournemouth (Q19568) to')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Bournemouth' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by selection.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Burnley
@@ -89,6 +95,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match Burnley (Q19458) to')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Burnley' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by selection.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Chelsea
@@ -102,6 +109,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match item Chelsea F.C. (')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Chelsea F.C.' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by addition.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Crystal Palace
@@ -115,6 +123,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match item Crystal Palace F.C')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Crystal Palace F.C.' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by addition.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Everton
@@ -128,6 +137,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match item Everton F.C. (')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Everton F.C.' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by addition.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Liverpool
@@ -141,6 +151,7 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match Liverpool (Q1130849) to')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Liverpool' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by selection.');
   });
 
   //Entity Matching Revision and Manual Reconciliation for Southampton
@@ -154,5 +165,6 @@ test('Reconcile and Revision', async ({ page }) => {
     await expect(page.locator('#notification').getByText('Match Southampton (Q18732) to')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Southampton' })).toBeVisible({ timeout: 100000 });
     await expect(page.locator('#notification')).not.toBeVisible({ timeout: 100000 });
+    console.log('Cell reconciled successfully by selection.');
   });
 });

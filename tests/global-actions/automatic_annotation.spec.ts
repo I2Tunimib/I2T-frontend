@@ -1,23 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { getOrCreateTable, openTestDataset } from '../utils/setup.utils';
 import { getComponents } from "../utils/components.utils";
+import { TEST_CONFIG } from '../test.config';
+
+const { baseDirectory, datasetName } = TEST_CONFIG;
+const sampleCsvPath = `${baseDirectory}/table_sample.csv`;
 
 test.beforeEach(async ({ page }) => {
-  const datasetName = 'Dataset_test';
-
+  test.skip(!baseDirectory, 'Please configure TEST_BASE_DIRECTORY in .env');
   await openTestDataset(page, datasetName);
-  console.log('Dataset "Dataset_test" opened.');
+  console.log(`Dataset "${datasetName}" opened.`);
 });
 
 test('Schema Annotation with LLM Column Classifier', async ({ page }) => {
   test.setTimeout(120000);
   const ui = getComponents(page);
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
   const tableName = 'table_schemaAnnotation_LLM';
 
-  await getOrCreateTable(page, tableName, filePath);
+  await getOrCreateTable(page, tableName, sampleCsvPath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -65,19 +66,16 @@ test('Schema Annotation with LLM Column Classifier', async ({ page }) => {
   await expect(matchDateBadge).toBeVisible();
   await expect(matchLocationBadge).toBeVisible();
   await expect(matchCountryBadge).toBeVisible();
-
   console.log('Schema annotated correctly with LLM Column Classifier.');
 });
 
 test('Full Table Annotation', async ({ page }) => {
   test.setTimeout(120000);
   const ui = getComponents(page);
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_sample.csv`;
   const tableName = 'table_fullTableAnnotation';
 
-  await getOrCreateTable(page, tableName, filePath);
+  await getOrCreateTable(page, tableName, sampleCsvPath);
+  await page.getByRole('link', { name: tableName }).click();
   const tableNameInput = page.getByLabel('Table name');
   await expect(tableNameInput).toBeVisible();
   await expect(tableNameInput).toHaveValue(tableName);
@@ -123,5 +121,5 @@ test('Full Table Annotation', async ({ page }) => {
   await expect(supplierStatus).toBeVisible();
   await expect(matchLocationStatus).toBeVisible();
   await expect(matchCountryStatus).toBeVisible();
-  console.log('Table annotated correctly.');
+  console.log('Full table annotated correctly with Semantic Table Annotation (Alligator).');
 });

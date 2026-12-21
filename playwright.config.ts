@@ -4,9 +4,10 @@ import { defineConfig, devices } from '@playwright/test';
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -55,10 +56,9 @@ export default defineConfig({
         '**/global-actions/**/*.spec.ts',
         '**/user-tasks/**/*.spec.ts',
       ],
-      testIgnore: ['**/dashboard/**', '**/openRefine/**'],
+      testIgnore: ['**/dashboard/**', '**/openrefine/**'],
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.VITE_BACKEND_DOMAIN,
         storageState: 'playwright/.auth/user.json',
       },
     },
@@ -68,16 +68,15 @@ export default defineConfig({
       testMatch: ['**/dashboard-management/**/*.spec*.ts'],
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.VITE_BACKEND_DOMAIN,
       },
     },
 
     {
       name: 'openrefine',
-      testMatch: ['**/openRefine/**/*.spec*.ts'],
+      testMatch: ['**/openrefine/**/*.spec*.ts'],
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.OPENREFINE_URL,
+        baseURL: process.env.VITE_OPENREFINE_URL,
       },
     },
 

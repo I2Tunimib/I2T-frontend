@@ -1,12 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { checkOrAddService } from "../../utils/setup.utils";
+import { TEST_CONFIG } from '../../test.config';
+
+const { baseDirectory, urlOpenrefine } = TEST_CONFIG;
+const filePath = `${baseDirectory}/Shared drives/SemT project (shared)/Test_Tables/Test interface/table_user_task.csv`;
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(1000000);
-  await page.goto('http://127.0.0.1:3333/#create-project');
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_user_task.csv`;
+  test.skip(!baseDirectory || !urlOpenrefine, 'Please configure TEST_BASE_DIRECTORY and urlOpenrefine');
+  await page.goto(urlOpenrefine);
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -58,6 +60,7 @@ test('Extension: Annotation Properties', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Create new column Match')).toBeVisible();
   await expect(page.getByText('Match Country Name', { exact: true })).toBeVisible();
+  console.log('Annotation Properties: Table extended successfully.');
 });
 
 test('Extension: Annotation Properties (Wikidata)', async ({ page }) => {
@@ -109,6 +112,7 @@ test('Extension: Annotation Properties (Wikidata)', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Create new column Match')).toBeVisible();
   await expect(page.getByText('Match Country URL', { exact: true })).toBeVisible();
+  console.log('Annotation Properties (Wikidata): Table extended successfully.');
 });
 
 test('Extension: Geo Properties (Wikidata)', async ({ page }) => {
@@ -163,6 +167,7 @@ test('Extension: Geo Properties (Wikidata)', async ({ page }) => {
   await expect(page.getByRole('cell', { name: '48.648333333333,9.' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'UTC+01:00' }).first()).toBeVisible();
   await expect(page.getByRole('cell', { name: '73230' })).toBeVisible();
+  console.log('Geo Properties (Wikidata): Table extended successfully.');
 });
 
 test('Extension: Meteo Properties (OpenMeteo) - Daily', async ({ page }) => {
@@ -359,6 +364,7 @@ test('Extension: Meteo Properties (OpenMeteo) - Daily', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Create new column rain sum')).toBeVisible();
   await expect(page.getByText('rain sum', { exact: true })).toBeVisible({ timeout: 100000 });
+  console.log('Meteo Properties (OpenMeteo): Table extended successfully.');
 });
 
 test('Extension: Meteo Properties (OpenMeteo) - Hourly', async ({ page }) => {
@@ -504,6 +510,7 @@ test('Extension: Meteo Properties (OpenMeteo) - Hourly', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Create new column precipitation')).toBeVisible();
   await expect(page.getByText('precipitation', { exact: true })).toBeVisible({ timeout: 100000 });
+  console.log('Meteo Properties (OpenMeteo): Table extended successfully.');
 });
 
 test('Extension: SPARQL (Wikidata)', async ({ page }) => {
@@ -576,6 +583,7 @@ test('Extension: SPARQL (Wikidata)', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Create new column position')).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'position', exact: true })).toBeVisible();
+  console.log('SPARQL (Wikidata): Table extended successfully.');
 });
 
 test('Extension: Wikidata Properties', async ({ page }) => {
@@ -631,4 +639,5 @@ test('Extension: Wikidata Properties', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.getByText('Extend data at index 2 based')).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'position played on team /' })).toBeVisible();
+  console.log('Wikidata Properties: Table extended successfully.');
 });

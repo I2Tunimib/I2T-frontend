@@ -1,12 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { checkOrAddService } from '../../utils/setup.utils';
+import { TEST_CONFIG } from '../../test.config';
+
+const { baseDirectory, urlOpenrefine } = TEST_CONFIG;
+const filePath = `${baseDirectory}/Shared drives/SemT project (shared)/Test_Tables/Test interface/table_user_task.csv`;
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('http://127.0.0.1:3333/#create-project');
-  // Please provide your local base directory path below
-  const baseDirectory = 'FILE_PATH';
-  const filePath = `${baseDirectory}/Drive condivisi/SemT project (shared)/Test_Tables/Test interface/table_user_task.csv`;
+  test.skip(!baseDirectory || !urlOpenrefine, 'Please configure TEST_BASE_DIRECTORY and urlOpenrefine');
+  await page.goto(urlOpenrefine);
   await page.getByRole('button', { name: 'Choose File' }).click();
   await page.getByRole('button', { name: 'Choose File' }).setInputFiles(filePath);
   await page.getByRole('button', { name: 'Next »' }).click();
@@ -49,6 +51,7 @@ test('Reconcile Linking: Wikidata (Alligator)', async ({ page }) => {
   await page.getByRole('button', { name: 'Match all identical cells' }).click();
   await expect(page.locator('#notification').getByText('Match item')).toBeVisible({ timeout: 100000 });
   await expect(page.getByText('includematched15')).toBeVisible({ timeout: 100000 });
+  console.log('Linking: Wikidata (Alligator): Column reconciled successfully.');
 });
 
 test('Reconcile Linking: Wikidata (OpenRefine)', async ({ page }) => {
@@ -71,10 +74,10 @@ test('Reconcile Linking: Wikidata (OpenRefine)', async ({ page }) => {
   await page.getByRole('button', { name: 'Match all identical cells' }).click();
   await expect(page.locator('#notification').getByText('Match item')).toBeVisible({ timeout: 100000 });
   await expect(page.getByText('includematched15')).toBeVisible({ timeout: 100000 });
+  console.log('Linking: Wikidata (OpenRefine): Column reconciled successfully.');
 });
 
-/*
-test('Reconcile Match Location Geo Coordinates GeoNames', async ({ page, context }) => {
+test('Reconcile Match Location Geo Coordinates GeoNames', async ({ page }) => {
   const wikidataService = "Wikidata reconciliation (en)";
   const wikidataURL = "https://wikidata-reconciliation.wmcloud.org/en/api";
   //Reconciliation Match Location Wikidata providing Match Country column as context
@@ -116,8 +119,8 @@ test('Reconcile Match Location Geo Coordinates GeoNames', async ({ page, context
   await expect(page.getByRole('columnheader', { name: 'coordinate location' })).toBeVisible({ timeout: 100000 });
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.getByRole('columnheader', { name: 'coordinate location' })).toBeVisible({ timeout: 100000 });
+  console.log('Geocoding: Geo Coordinates (GeoNames): Column reconciled successfully.');
 });
- */
 
 test('Reconcile Match Location GeoNames', async ({ page }) => {
   const geonamesService = "GeoNames Reconciliation";
@@ -201,4 +204,5 @@ test('Reconcile Match Location GeoNames', async ({ page }) => {
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('#notification').getByText('Create new column')).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Match Location ID' })).toBeVisible({ timeout: 100000 });
+  console.log('Linking: GeoNames (GeoNames): Column reconciled successfully.');
 });
