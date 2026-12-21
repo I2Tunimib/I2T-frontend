@@ -20,11 +20,11 @@ export function useDynamicPageSize({
   footerId,
   rowSelector = "tbody tr",
   fallbackRowHeight = 52,
-  minPageSize = 3,
+  minPageSize = 1,
   maxPageSize = 50,
   depsKey,
 }: DynamicPageSizeOptions): number {
-  const [pageSize, setPageSize] = useState<number>(8);
+  const [pageSize, setPageSize] = useState<number>(15);
 
   useEffect(() => {
     const resolveEl = (idOrSelector?: string, root: Document | HTMLElement = document): HTMLElement | null => {
@@ -115,7 +115,7 @@ export function useDynamicGridPageSize({
   minCardWidth = 320,
   gap = 20,
   fallbackCardHeight = 440,
-  minPageSize = 3,
+  minPageSize = 1,
   maxPageSize = 50,
   depsKey,
 }: DynamicGridPageSizeOptions): number {

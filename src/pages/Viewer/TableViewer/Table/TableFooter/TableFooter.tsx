@@ -37,7 +37,7 @@ const TableFooter = ({
   // console.log(nCellsReconciliated);
 
   return (
-    <div className={styles.TableFooter}>
+    <div id="table-footer" className={styles.TableFooter}>
       <Stack direction="row" alignItems="center" gap="10px">
         <ActionGroup>
           <Typography color="textSecondary" variant="body2">

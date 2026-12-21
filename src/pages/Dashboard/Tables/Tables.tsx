@@ -150,7 +150,7 @@ const Tables: FC<TablesProps> = ({ onSelectionChange, viewType, selectedRows = [
     minCardWidth: 320,
     gap: 20,
     fallbackCardHeight: 440,
-    minPageSize: 3,
+    minPageSize: 1,
     maxPageSize: 50,
     depsKey: `${viewType}-${isGridReady}-${totalItems}`,
   });

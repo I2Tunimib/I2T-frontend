@@ -154,7 +154,7 @@ export default function CustomTable<T extends Record<string, unknown>>(
     headerId: "custom-table-head",
     rowSelector: "tbody tr",
     fallbackRowHeight: 52,
-    minPageSize: 3,
+    minPageSize: 1,
     maxPageSize: 50,
     depsKey: data.length,
   });

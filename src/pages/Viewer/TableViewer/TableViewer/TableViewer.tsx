@@ -464,7 +464,13 @@ const TableViewer = () => {
           </Stack>
         </Alert>
       )}
-      <div style={{ display: "flex", flex: 1, width: "100%", overflow: "visible" }}>
+      <div style={{
+        display: "flex",
+        flex: 1,
+        minHeight: 0,
+        width: "100%",
+        overflow: "hidden"
+      }}>
         <div
           id="main-table-container"
           className={clsx(styles.TableContainer, {

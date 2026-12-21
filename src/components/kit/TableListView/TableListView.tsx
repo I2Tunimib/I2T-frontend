@@ -116,7 +116,7 @@ const TableListView: FC<TableListViewProps> = ({
     footerId: 'table-list-footer',
     rowSelector: 'tbody tr',
     fallbackRowHeight: 48,
-    minPageSize: 3,
+    minPageSize: 1,
     maxPageSize: 50,
     depsKey: data.length,
   });

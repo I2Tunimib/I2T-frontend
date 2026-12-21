@@ -263,11 +263,12 @@ const Table: FC<TableProps> = ({
   const dynamicPageSize = useDynamicPageSize({
     containerId: "main-table-container",
     headerId: "thead",
+    footerId: "table-footer",
     toolbarId: headerExpanded ? "svg-relations-container" : undefined,
     rowSelector: "tbody tr",
     fallbackRowHeight: dense ? 34 : 42,
-    minPageSize: 3,
-    maxPageSize: 100,
+    minPageSize: 1,
+    maxPageSize: 50,
     depsKey: `${filteredData.length}-${headerExpanded}-${dense}`,
   });
 
@@ -279,9 +280,17 @@ const Table: FC<TableProps> = ({
   useEffect(() => {
     setPagination((prev) => {
       if (prev.pageSize === dynamicPageSize) return prev;
-      return { ...prev, pageIndex: 0, pageSize: dynamicPageSize };
+      const maxPageIndex = Math.max(
+        0,
+        Math.ceil(filteredData.length / dynamicPageSize) - 1,
+      );
+      return {
+        ...prev,
+        pageSize: dynamicPageSize,
+        pageIndex: Math.min(prev.pageIndex, maxPageIndex),
+      };
     });
-  }, [dynamicPageSize]);
+  }, [dynamicPageSize, filteredData.length]);
 
   const table = useReactTable({
     data: filteredData,
