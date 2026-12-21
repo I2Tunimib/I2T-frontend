@@ -24,6 +24,7 @@ import clsx from "clsx";
 import { useAppDispatch, useAppSelector } from "@hooks/store";
 import {
   selectAutomaticAnnotationStatus,
+  selectComplianceDialogStatus,
   selectCurrentTable,
   selectGraphTutorialDialogStatus,
   selectHelpDialogStatus,
@@ -89,6 +90,7 @@ const Toolbar = () => {
   const lastSaved = useAppSelector(selectLastSaved);
   const { API } = useAppSelector(selectAppConfig);
   const isViewOnly = useAppSelector(selectIsViewOnly);
+  const openComplianceDialog = useAppSelector(selectComplianceDialogStatus);
   const openSettingsDialog = useAppSelector(selectSettingsDialogStatus);
   const openHelpDialog = useAppSelector(selectHelpDialogStatus);
   const openGraphTutorialDialog = useAppSelector(
@@ -281,7 +283,7 @@ const Toolbar = () => {
             <Button
               onClick={() =>
                 !isViewOnly &&
-                dispatch(updateUI({ openComplianceStatusDialog: true }))
+                dispatch(updateUI({ openComplianceStatusDialog: !openComplianceDialog }))
               }
               variant="contained"
               color="primary"

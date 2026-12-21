@@ -27,6 +27,7 @@ import {
   selectCurrentTable,
   selectSettings,
   selectIsViewOnly,
+  selectComplianceDialogStatus,
 } from "@store/slices/table/table.selectors";
 import { useHistory, useParams } from "react-router-dom";
 import {
@@ -99,6 +100,7 @@ const TableViewer = () => {
   const isHeaderExpanded = useAppSelector(selectIsHeaderExpanded);
   const settings = useAppSelector(selectSettings);
   const isViewOnly = useAppSelector(selectIsViewOnly);
+  const openComplianceDialog = useAppSelector(selectComplianceDialogStatus);
   // View-only is also forced on while an automatic annotation is running
   // (the service is about to write results into the table, so edits are
   // blocked the same way as a real lock) — but that's not actually "another
@@ -124,9 +126,21 @@ const TableViewer = () => {
 
   const [isPanelOpen, setIsPanelOpen] = useState(false);
 
+  useEffect(() => {
+    if (openComplianceDialog) {
+      setIsPanelOpen(false);
+    }
+  }, [openComplianceDialog]);
+
   const togglePanel = useCallback(() => {
-    setIsPanelOpen((prev) => !prev);
-  }, []);
+    setIsPanelOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        dispatch(updateUI({ openComplianceStatusDialog: false }));
+      }
+      return next;
+    });
+  }, [dispatch]);
 
   useEffect(() => {
     console.log(
